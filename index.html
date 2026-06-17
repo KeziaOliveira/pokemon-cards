@@ -1,0 +1,3657 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Eu escolho você</title>
+    <link rel="icon" type="image/png" href="recursos/pokeballzinha.png" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --red: #cc0000;
+        --red-d: #8b0000;
+        --red-l: #ff4444;
+        --pink: #ff69b4;
+        --pink2: #ffb3d9;
+        --pink-d: #c2185b;
+        --gold: #ffd700;
+        --gold2: #ffc300;
+        --gold-d: #9a7000;
+        --navy: #0a0a1a;
+        --purple: #1a0a3a;
+        --indigo: #2d1b69;
+        --purple2: #7b52ab;
+        --white: #ffffff;
+        --dark: #08080f;
+        --pointer-x: 50%;
+        --pointer-y: 50%;
+        --background-x: 50%;
+        --background-y: 50%;
+        --pointer-from-center: 0;
+        --card-opacity: 0;
+        --rotate-x: 0deg;
+        --rotate-y: 0deg;
+        --sparkle-url: none;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--dark);
+        font-family: 'Press Start 2P', monospace;
+        color: #fff;
+        image-rendering: pixelated;
+      }
+
+      #particles-canvas {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      /* CRT scanlines */
+      html::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 8999;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent 0px,
+          transparent 3px,
+          rgba(0, 0, 0, 0.04) 3px,
+          rgba(0, 0, 0, 0.04) 4px
+        );
+      }
+
+      /* ── FLASH ── */
+      #pb-flash {
+        position: fixed;
+        inset: 0;
+        background: #fff;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 9000;
+        transition: opacity 0.12s;
+      }
+      #pb-flash.on {
+        opacity: 0.9;
+      }
+
+      /* ── SCREENS ── */
+      .screen {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 20px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.85s ease;
+        z-index: 1;
+        overflow: hidden;
+      }
+      .screen.active {
+        opacity: 1;
+        pointer-events: all;
+      }
+
+      /* ── BUTTONS ── */
+      .pixel-btn {
+        font-family: 'Press Start 2P', monospace;
+        font-size: clamp(9px, 2vw, 12px);
+        color: #1a1a3a;
+        background: var(--gold);
+        border: 3px solid #1a1a3a;
+        padding: 12px 26px;
+        cursor: pointer;
+        box-shadow: 3px 3px 0 #1a1a3a;
+        transition:
+          transform 0.08s,
+          box-shadow 0.08s;
+        letter-spacing: 1px;
+        clip-path: polygon(
+          4px 0%,
+          calc(100% - 4px) 0%,
+          100% 4px,
+          100% calc(100% - 4px),
+          calc(100% - 4px) 100%,
+          4px 100%,
+          0% calc(100% - 4px),
+          0% 4px
+        );
+      }
+      .pixel-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 5px 5px 0 #1a1a3a;
+        background: #ffe033;
+      }
+      .pixel-btn:active {
+        transform: translate(3px, 3px);
+        box-shadow: 0 0 0 #1a1a3a;
+      }
+      .pixel-btn.red {
+        background: var(--red);
+        border-color: #5a0000;
+        box-shadow: 3px 3px 0 #5a0000;
+        color: #fff;
+      }
+      .pixel-btn.red:hover {
+        background: #e60000;
+      }
+      .pixel-btn.pink {
+        background: var(--pink);
+        border-color: #8b0057;
+        box-shadow: 3px 3px 0 #8b0057;
+        color: #fff;
+      }
+      .pixel-btn.pink:hover {
+        background: #ff85c2;
+      }
+
+      /* ── TYPEWRITER BOX ── */
+      .tw-box {
+        background: #faf6ee;
+        border: 4px solid #2c2c54;
+        padding: 18px 22px;
+        max-width: 500px;
+        width: 100%;
+        margin-bottom: 22px;
+        position: relative;
+        box-shadow:
+          4px 4px 0 #2c2c54,
+          inset 0 0 0 2px rgba(44, 44, 84, 0.1);
+      }
+      .tw-box::before {
+        content: '';
+        position: absolute;
+        inset: -6px;
+        pointer-events: none;
+        background:
+          radial-gradient(circle, #2c2c54 5.5px, transparent 6px) 0 0 /12px 12px
+            no-repeat,
+          radial-gradient(circle, #2c2c54 5.5px, transparent 6px) 100% 0 /12px
+            12px no-repeat,
+          radial-gradient(circle, #2c2c54 5.5px, transparent 6px) 0 100% /12px
+            12px no-repeat,
+          radial-gradient(circle, #2c2c54 5.5px, transparent 6px) 100%
+            100% /12px 12px no-repeat;
+      }
+      .tw-choices {
+        display: none;
+        border-top: 2px solid rgba(44, 44, 84, 0.15);
+        margin-top: 12px;
+        padding-top: 10px;
+      }
+      .tw-choices.show {
+        display: block;
+      }
+      .tw-choice {
+        font-size: clamp(8px, 1.9vw, 11px);
+        color: #2c2c54;
+        line-height: 2.2;
+        padding: 2px 4px;
+        cursor: pointer;
+        letter-spacing: 1px;
+      }
+      .tw-choice:hover {
+        color: var(--red);
+      }
+      .tw-box::after {
+        content: '';
+        position: absolute;
+        bottom: 10px;
+        right: 14px;
+        width: 0;
+        height: 0;
+        border-left: 8px solid transparent;
+        border-right: 8px solid transparent;
+        border-top: 10px solid #2c2c54;
+        animation: blink 1s step-end infinite;
+      }
+      .tw-box:has(.tw-choices.show)::after {
+        display: none;
+      }
+      .tw-text {
+        font-size: clamp(8px, 1.9vw, 11px);
+        line-height: 2.2;
+        min-height: 80px;
+        color: #2c2c54;
+      }
+      .cursor {
+        display: inline-block;
+        width: 9px;
+        height: 13px;
+        background: #2c2c54;
+        margin-left: 2px;
+        animation: blink 0.7s step-end infinite;
+        vertical-align: middle;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+
+      /* ── SCREEN 1 ── */
+      #screen1 {
+        background: url('recursos/background.jpg') center center/cover no-repeat;
+      }
+      #screen1::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to bottom,
+          rgba(8, 8, 15, 0.5) 0%,
+          rgba(8, 8, 15, 0.25) 50%,
+          rgba(8, 8, 15, 0.72) 100%
+        );
+      }
+      #screen1 > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      .stars {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .star {
+        position: absolute;
+        background: #fff;
+        border-radius: 50%;
+        animation: twinkle 2s ease-in-out infinite;
+      }
+      @keyframes twinkle {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.15;
+          transform: scale(0.35);
+        }
+      }
+
+      .title-badge {
+        font-size: clamp(8px, 2.2vw, 13px);
+        color: #2c2c54;
+        letter-spacing: 2px;
+        background: #faf6ee;
+        border: 4px solid #2c2c54;
+        padding: 12px 24px;
+        box-shadow: 4px 4px 0 #2c2c54;
+        position: relative;
+        overflow: visible;
+        margin-bottom: 28px;
+        text-align: center;
+        animation: float 3s ease-in-out infinite;
+        text-shadow: none;
+      }
+      .title-badge::before {
+        content: '';
+        position: absolute;
+        inset: -6px;
+        pointer-events: none;
+        background:
+          radial-gradient(circle, #2c2c54 5.5px, transparent 6px) 0 0 /12px 12px
+            no-repeat,
+          radial-gradient(circle, #2c2c54 5.5px, transparent 6px) 100% 0 /12px
+            12px no-repeat,
+          radial-gradient(circle, #2c2c54 5.5px, transparent 6px) 0 100% /12px
+            12px no-repeat,
+          radial-gradient(circle, #2c2c54 5.5px, transparent 6px) 100%
+            100% /12px 12px no-repeat;
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-7px);
+        }
+      }
+
+      /* ── SCREEN 2 ── */
+      #screen2 {
+        background:
+          radial-gradient(
+            ellipse at 50% 30%,
+            rgba(160, 0, 0, 0.1) 0%,
+            transparent 55%
+          ),
+          radial-gradient(ellipse at center, #12062a 0%, #08080f 100%);
+      }
+
+      .pokeball-wrap {
+        perspective: 600px;
+        margin-bottom: 22px;
+        position: relative;
+        overflow: visible;
+      }
+      .pokeball {
+        width: clamp(150px, 38vw, 230px);
+        height: clamp(150px, 38vw, 230px);
+        position: relative;
+        cursor: pointer;
+        animation: bob 2.5s ease-in-out infinite;
+        transform-style: preserve-3d;
+      }
+      .pokeball:hover {
+        animation: bobfast 0.4s ease-in-out infinite alternate;
+      }
+      @keyframes bob {
+        0%,
+        100% {
+          transform: rotate(-4deg) translateY(0);
+        }
+        25% {
+          transform: rotate(4deg) translateY(-10px);
+        }
+        50% {
+          transform: rotate(-3deg) translateY(0);
+        }
+        75% {
+          transform: rotate(3deg) translateY(-6px);
+        }
+      }
+      @keyframes bobfast {
+        from {
+          transform: rotate(-8deg) scale(1.04);
+        }
+        to {
+          transform: rotate(8deg) scale(1.08);
+        }
+      }
+      @keyframes shake {
+        0%,
+        100% {
+          transform: rotate(0);
+        }
+        15% {
+          transform: rotate(-13deg) translateY(-5px);
+        }
+        30% {
+          transform: rotate(13deg) translateY(-9px);
+        }
+        45% {
+          transform: rotate(-10deg) translateY(-4px);
+        }
+        60% {
+          transform: rotate(10deg) translateY(-6px);
+        }
+        75% {
+          transform: rotate(-6deg);
+        }
+        90% {
+          transform: rotate(6deg);
+        }
+      }
+
+      .pokeball-img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        image-rendering: auto;
+        display: block;
+        transition: filter 0.4s ease;
+        filter: drop-shadow(0 6px 20px rgba(160, 30, 30, 0.55));
+      }
+      .pokeball:hover .pokeball-img {
+        filter: drop-shadow(0 0 30px rgba(255, 200, 80, 0.9));
+      }
+      .pokeball.opened .pokeball-img {
+        filter: drop-shadow(0 0 55px var(--gold)) brightness(1.3);
+      }
+
+      .glow-ring {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0);
+        width: 200%;
+        height: 200%;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(255, 215, 0, 0.65) 0%,
+          rgba(255, 140, 0, 0.25) 30%,
+          transparent 60%
+        );
+        pointer-events: none;
+        transition:
+          transform 0.5s ease,
+          opacity 0.5s;
+        opacity: 0;
+      }
+      .pokeball.opened .glow-ring {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+      }
+
+      /* Pokemon pops out of pokeball */
+      .poke-pop {
+        position: absolute;
+        bottom: 30%;
+        left: 50%;
+        transform: translateX(-50%) translateY(20px);
+        opacity: 0;
+        transition:
+          opacity 0.5s ease,
+          transform 0.5s ease;
+        pointer-events: none;
+        z-index: 5;
+      }
+      .poke-pop.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+      .poke-pop img {
+        width: clamp(80px, 20vw, 140px);
+        image-rendering: auto;
+        filter: drop-shadow(0 0 22px rgba(255, 200, 90, 0.85));
+        animation: pkfloat 2s ease-in-out infinite;
+      }
+      @keyframes pkfloat {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      /* ── SCREEN 3 ── */
+      #screen3 {
+        background: radial-gradient(
+          ellipse at 50% 40%,
+          #1a0a3a 0%,
+          #08080f 100%
+        );
+      }
+      .game-area {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+
+      /* HUD */
+      .game-hud {
+        position: fixed;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(4, 2, 18, 0.96);
+        border: 3px solid var(--red);
+        border-bottom-color: var(--red-d);
+        padding: 10px 16px;
+        z-index: 50;
+        letter-spacing: 1px;
+        box-shadow:
+          0 0 22px rgba(204, 0, 0, 0.3),
+          0 4px 0 var(--red-d);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+      .hud-counter {
+        font-size: clamp(9px, 2vw, 12px);
+        white-space: nowrap;
+      }
+      .poke-slots {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: center;
+        max-width: 90vw;
+      }
+      .poke-slot {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.18);
+        overflow: hidden;
+        background: rgba(0, 0, 0, 0.7);
+        flex-shrink: 0;
+        filter: brightness(0.15) grayscale(1);
+        transition:
+          filter 0.4s,
+          box-shadow 0.4s,
+          transform 0.3s;
+      }
+      .poke-slot img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+      .poke-slot.caught {
+        filter: none;
+        border-color: var(--gold);
+        box-shadow: 0 0 12px var(--gold);
+        animation: slotBounce 0.45s ease-out;
+      }
+      @keyframes slotBounce {
+        0% {
+          transform: scale(1);
+        }
+        40% {
+          transform: scale(1.5);
+        }
+        70% {
+          transform: scale(0.85);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      /* Pokémon sprites */
+      .poke-sprite {
+        position: absolute;
+        cursor: pointer;
+        user-select: none;
+        z-index: 10;
+        opacity: 0;
+        transform: scale(0.3);
+        transition:
+          opacity 0.22s,
+          transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .poke-sprite.spawned {
+        opacity: 1;
+        transform: scale(1);
+      }
+      /* inner wrapper carries the CSS wiggle so the outer el's transform is free for JS rotation */
+      .poke-inner {
+        width: 100%;
+        height: 100%;
+        animation: pkwiggle 1.1s ease-in-out infinite alternate;
+      }
+      .poke-sprite img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        image-rendering: auto;
+        display: block;
+        filter: drop-shadow(0 4px 14px rgba(255, 200, 80, 0.55));
+        transition: filter 0.15s;
+      }
+      @keyframes pkwiggle {
+        from {
+          transform: translateY(0) rotate(-4deg);
+        }
+        to {
+          transform: translateY(-13px) rotate(4deg);
+        }
+      }
+      .poke-sprite:hover img {
+        filter: drop-shadow(0 0 28px rgba(255, 215, 0, 1)) brightness(1.25);
+      }
+      .poke-sprite:active img {
+        filter: brightness(1.6) saturate(1.5);
+      }
+
+      @keyframes catchSpin {
+        0% {
+          transform: scale(1) rotate(0);
+          opacity: 1;
+        }
+        45% {
+          transform: scale(1.35) rotate(18deg);
+          opacity: 0.85;
+        }
+        100% {
+          transform: scale(0) rotate(45deg);
+          opacity: 0;
+        }
+      }
+      @keyframes fleePuff {
+        0% {
+          transform: translateY(0) scale(1);
+          opacity: 1;
+        }
+        25% {
+          transform: translateY(-14px) scale(1.1);
+          opacity: 0.85;
+          filter: hue-rotate(160deg) brightness(2);
+        }
+        100% {
+          transform: translateY(-85px) scale(0.15);
+          opacity: 0;
+        }
+      }
+
+      /* ── POKÉBALL CATCH ATTEMPT ── */
+      .catch-ball {
+        position: fixed;
+        pointer-events: none;
+        z-index: 500;
+        transform-origin: center bottom;
+      }
+      .catch-ball img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        image-rendering: auto;
+        filter: drop-shadow(0 5px 22px rgba(180, 40, 40, 0.65));
+      }
+      @keyframes ballShake {
+        0% {
+          transform: translateY(0) rotate(0deg);
+        }
+        10% {
+          transform: translateY(-12px) rotate(-22deg);
+        }
+        26% {
+          transform: translateY(-6px) rotate(22deg);
+        }
+        40% {
+          transform: translateY(-10px) rotate(-16deg);
+        }
+        54% {
+          transform: translateY(-4px) rotate(15deg);
+        }
+        68% {
+          transform: translateY(-7px) rotate(-9deg);
+        }
+        82% {
+          transform: translateY(-3px) rotate(7deg);
+        }
+        100% {
+          transform: translateY(0) rotate(0deg);
+        }
+      }
+      @keyframes ballCaught {
+        0% {
+          transform: scale(1);
+          filter: drop-shadow(0 0 0 transparent);
+        }
+        30% {
+          transform: scale(1.5);
+          filter: drop-shadow(0 0 40px var(--gold)) brightness(2.2);
+        }
+        65% {
+          transform: scale(0.9);
+          filter: drop-shadow(0 0 22px var(--gold));
+        }
+        100% {
+          transform: scale(1.2);
+          filter: drop-shadow(0 0 60px var(--gold));
+          opacity: 0;
+        }
+      }
+      @keyframes ballBreak {
+        0% {
+          transform: scale(1) rotate(0);
+          opacity: 1;
+        }
+        40% {
+          transform: scale(1.7) rotate(-30deg);
+          opacity: 0.9;
+          filter: brightness(3);
+        }
+        100% {
+          transform: scale(0.05) rotate(60deg);
+          opacity: 0;
+        }
+      }
+
+      .catch-label {
+        position: fixed;
+        pointer-events: none;
+        font-size: clamp(7px, 1.8vw, 10px);
+        color: var(--gold);
+        text-shadow: 0 0 8px var(--gold);
+        white-space: nowrap;
+        animation: floatLabel 0.85s ease-out forwards;
+        z-index: 200;
+      }
+      .fled-label {
+        position: fixed;
+        pointer-events: none;
+        font-size: clamp(7px, 1.8vw, 10px);
+        color: #ff5555;
+        white-space: nowrap;
+        animation: floatLabel 0.7s ease-out forwards;
+        z-index: 200;
+      }
+      @keyframes floatLabel {
+        0% {
+          transform: translateY(0);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-55px);
+          opacity: 0;
+        }
+      }
+
+      .completion-overlay {
+        position: fixed;
+        inset: 0;
+        background: #faf6ee;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.6s;
+        padding: 24px;
+      }
+      .completion-overlay.show {
+        opacity: 1;
+        pointer-events: all;
+      }
+      .completion-overlay .section-title {
+        color: #2c2c54;
+        text-shadow: none;
+      }
+      .completion-overlay .subtitle {
+        color: #5a4a7a;
+      }
+      .compat-bar-wrap {
+        width: min(320px, 90vw);
+        height: 22px;
+        background: #d0ccc0;
+        border: 3px solid #2c2c54;
+        margin: 20px 0;
+        overflow: hidden;
+        box-shadow: 2px 2px 0 #2c2c54;
+      }
+      .compat-bar {
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          var(--pink),
+          var(--red),
+          var(--gold)
+        );
+        width: 0%;
+        transition: width 2.5s cubic-bezier(0.1, 0.8, 0.3, 1);
+      }
+
+      /* ── SCREEN 4 ── */
+      #screen4 {
+        background:
+          radial-gradient(
+            ellipse at 50% 20%,
+            rgba(180, 0, 0, 0.1) 0%,
+            transparent 55%
+          ),
+          linear-gradient(160deg, #12062a 0%, #08080f 100%);
+        overflow: visible;
+      }
+
+      .pokedex-card {
+        background: linear-gradient(
+          150deg,
+          #d90000 0%,
+          #aa0000 45%,
+          #880000 100%
+        );
+        border: 4px solid #111;
+        width: min(390px, 94vw);
+        padding: 0;
+        box-shadow:
+          8px 8px 0 #440000,
+          0 0 40px rgba(200, 0, 0, 0.22),
+          inset 0 1px 0 rgba(255, 120, 120, 0.18);
+      }
+
+      .dex-header {
+        background: linear-gradient(90deg, #bb0000, #990000);
+        border-bottom: 4px solid #111;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .dex-lights {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .dex-light {
+        border-radius: 50%;
+        border: 2px solid rgba(0, 0, 0, 0.4);
+      }
+      .dex-light.big {
+        width: 28px;
+        height: 28px;
+        background: radial-gradient(circle at 35% 35%, #9de8ff, #0099cc);
+        box-shadow:
+          0 0 14px #7be8ff,
+          inset 0 0 6px rgba(0, 200, 255, 0.4);
+        border-color: rgba(255, 255, 255, 0.2);
+      }
+      .dex-light.sm {
+        width: 12px;
+        height: 12px;
+      }
+      .dex-light.r {
+        background: radial-gradient(circle at 35% 35%, #ff8080, #cc0000);
+        box-shadow: 0 0 6px rgba(255, 0, 0, 0.5);
+      }
+      .dex-light.y {
+        background: radial-gradient(circle at 35% 35%, #ffe080, #ccaa00);
+        box-shadow: 0 0 6px rgba(255, 200, 0, 0.4);
+      }
+      .dex-light.g {
+        background: radial-gradient(circle at 35% 35%, #80ff80, #00aa00);
+        box-shadow: 0 0 6px rgba(0, 200, 0, 0.4);
+      }
+      .dex-num {
+        font-size: 8px;
+        color: rgba(255, 255, 255, 0.6);
+        margin-left: auto;
+        letter-spacing: 2px;
+      }
+
+      .dex-screen {
+        background: #0d1f0d;
+        margin: 12px;
+        border: 3px solid #111;
+        padding: 14px;
+        position: relative;
+        box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.9);
+      }
+      .dex-screen::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(0, 0, 0, 0.1) 2px,
+          rgba(0, 0, 0, 0.1) 4px
+        );
+      }
+
+      .dex-img-area {
+        width: 100%;
+        height: 130px;
+        background: linear-gradient(135deg, #0d2a1a, #0a1f0a);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid #1a3a1a;
+        margin-bottom: 12px;
+        overflow: hidden;
+      }
+      .dex-img-area img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        image-rendering: auto;
+        animation: dexfloat 3s ease-in-out infinite;
+      }
+      @keyframes dexfloat {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-7px);
+        }
+      }
+
+      .dex-name {
+        font-size: clamp(11px, 2.5vw, 15px);
+        color: #ff9de8;
+        margin-bottom: 10px;
+        text-shadow: 0 0 12px rgba(255, 157, 232, 0.45);
+      }
+      .dex-types {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+      }
+      .type-tag {
+        font-size: 7px;
+        padding: 4px 10px;
+        border: 2px solid currentColor;
+        letter-spacing: 1px;
+      }
+      .t-heart {
+        color: #ff6b9d;
+      }
+      .t-star {
+        color: var(--gold);
+      }
+      .t-rare {
+        color: #b39ddb;
+      }
+
+      .dex-stats {
+        margin-bottom: 12px;
+      }
+      .stat-row {
+        display: flex;
+        align-items: center;
+        margin-bottom: 7px;
+        gap: 8px;
+      }
+      .stat-label {
+        font-size: 7px;
+        color: #5a9a6a;
+        min-width: 72px;
+      }
+      .stat-bar-wrap {
+        flex: 1;
+        height: 9px;
+        background: #0a1a0a;
+        border: 1px solid #1a3a1a;
+      }
+      .stat-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #ff6b9d, var(--gold));
+        transition: width 1.8s cubic-bezier(0.3, 1, 0.3, 1);
+        box-shadow: 0 0 6px rgba(255, 150, 100, 0.5);
+      }
+      .dex-abilities {
+        margin-bottom: 12px;
+      }
+      .dex-abilities h3 {
+        font-size: 8px;
+        color: var(--gold);
+        margin-bottom: 8px;
+      }
+      .ability-item {
+        font-size: 7px;
+        color: #9aca9a;
+        margin-bottom: 6px;
+      }
+      .ability-item::before {
+        content: '▶ ';
+        color: #ff6b9d;
+      }
+      .dex-desc {
+        font-size: 7px;
+        color: #7ab87a;
+        line-height: 2.2;
+        border-top: 1px solid #1a3a1a;
+        padding-top: 10px;
+      }
+      .dex-footer {
+        background: linear-gradient(90deg, #990000, #770000);
+        border-top: 4px solid #111;
+        padding: 12px 16px;
+        display: flex;
+        justify-content: center;
+      }
+
+      /* holo */
+      .holo-card {
+        transform: perspective(900px) rotateX(var(--rotate-x, 0deg))
+          rotateY(var(--rotate-y, 0deg));
+        will-change: transform;
+      }
+      .holo-layers {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+        border-radius: inherit;
+      }
+      .holo-layer {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+      }
+      /* trainer-gallery-rare-holo — baseado exatamente no CSS do simeydotme */
+      .holo-foil {
+        background-image: repeating-linear-gradient(
+          -22deg,
+          hsla(283, 49%, 60%, 0.75) 5%,
+          hsla(2, 74%, 59%, 0.75) 10%,
+          hsla(53, 67%, 53%, 0.75) 15%,
+          hsla(93, 56%, 52%, 0.75) 20%,
+          hsla(176, 38%, 50%, 0.75) 25%,
+          hsla(228, 100%, 77%, 0.75) 30%,
+          hsla(283, 49%, 61%, 0.75) 35%
+        );
+        background-blend-mode: color-dodge;
+        background-size: 300% 400%;
+        background-position: calc(var(--seedx, 0) * 100%)
+          var(--background-y, 50%);
+        mix-blend-mode: color-dodge;
+        filter: brightness(calc((var(--pointer-from-center, 0) * 0.25)+0.45))
+          contrast(1.6) saturate(1.1);
+        opacity: var(--card-opacity, 0);
+        transition: opacity 0.4s ease;
+      }
+      /* Linhas finas sintéticas dentro do contexto do holo-foil (reforça textura no gradient) */
+      .holo-foil::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background-image: repeating-linear-gradient(
+          -15deg,
+          transparent 0px,
+          transparent 2px,
+          rgba(255, 255, 255, 0.22) 2px,
+          rgba(255, 255, 255, 0.22) 2.5px,
+          transparent 2.5px,
+          transparent 5px
+        );
+        mix-blend-mode: overlay;
+        pointer-events: none;
+      }
+      /* spotlight interno — equivalente ao .card__shine::after do simeydotme */
+      .holo-foil::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background-image: radial-gradient(
+          farthest-corner ellipse at calc(var(--pointer-x, 50%) * 0.5 + 25%)
+            calc(var(--pointer-y, 50%) * 0.5 + 25%),
+          hsla(0, 0%, 100%, 0.6) 5%,
+          hsla(300, 100%, 11%, 0.6) 40%,
+          hsl(0, 0%, 22%) 120%
+        );
+        background-size: 400% 500%;
+        background-position: center;
+        mix-blend-mode: hard-light;
+        filter: brightness(calc((var(--pointer-from-center, 0) * 0.2)+0.4))
+          contrast(0.85) saturate(1.1);
+      }
+      /* foil-overlay.webp: fundo escuro + linhas brancas → color-dodge cria brilho nas linhas
+   brightness BAIXO pois as linhas já são quase brancas (não precisa amplificar) */
+      .holo-foil-mask {
+        background-image: var(--card-foil, none);
+        background-size: cover;
+        background-position: center;
+        -webkit-mask-image: var(--card-mask, none);
+        mask-image: var(--card-mask, none);
+        -webkit-mask-size: cover;
+        mask-size: cover;
+        -webkit-mask-position: center;
+        mask-position: center;
+        mix-blend-mode: color-dodge;
+        filter: brightness(0.5) contrast(1.5) saturate(1.2);
+        opacity: var(--card-opacity, 0);
+        transition: opacity 0.4s ease;
+      }
+      .holo-sparkle {
+        background-image:
+          var(--sparkle-url, none),
+          repeating-linear-gradient(
+            0deg,
+            hsl(2, 100%, 73%) calc(5% * 1),
+            hsl(53, 100%, 69%) calc(5% * 2),
+            hsl(93, 100%, 69%) calc(5% * 3),
+            hsl(176, 100%, 76%) calc(5% * 4),
+            hsl(228, 100%, 74%) calc(5% * 5),
+            hsl(283, 100%, 73%) calc(5% * 6),
+            hsl(2, 100%, 73%) calc(5% * 7)
+          ),
+          repeating-linear-gradient(
+            133deg,
+            #0e152e 0%,
+            hsl(180, 10%, 60%) 3.8%,
+            hsl(180, 29%, 66%) 4.5%,
+            hsl(180, 10%, 60%) 5.2%,
+            #0e152e 10%,
+            #0e152e 12%
+          ),
+          radial-gradient(
+            farthest-corner circle at var(--pointer-x, 50%)
+              var(--pointer-y, 50%),
+            hsla(0, 0%, 0%, 0.1) 12%,
+            hsla(0, 0%, 0%, 0.15) 20%,
+            hsla(0, 0%, 0%, 0.25) 120%
+          );
+        background-blend-mode: soft-light, hue, hard-light;
+        background-size:
+          33%,
+          200% 400%,
+          195% 100%,
+          200% 100%;
+        background-position:
+          calc(var(--seedx, 0.5) * 100%) calc(var(--seedy, 0.5) * 100%),
+          calc(var(--seedx, 0) * 150%)
+            calc(var(--background-y, 50%) + var(--seedy, 0) * 40%),
+          calc(
+              (var(--background-x, 50%)+var(--background-y, 50%) * 0.2) * -1 +
+                var(--seedx, 0) * 50%
+            )
+            calc(var(--background-y, 50%) * -1),
+          var(--background-x, 50%) var(--background-y, 50%);
+        mix-blend-mode: overlay;
+        filter: brightness(calc((var(--pointer-from-center, 0) * 0.3)+0.6))
+          contrast(1.2) saturate(1.1);
+        opacity: calc(var(--card-opacity, 0) * 0.8);
+        transition: opacity 0.5s ease;
+      }
+      .holo-glare {
+        background-image: radial-gradient(
+          farthest-corner circle at var(--pointer-x, 50%) var(--pointer-y, 50%),
+          hsla(0, 0%, 100%, 0.5) 10%,
+          hsla(0, 0%, 100%, 0.3) 35%,
+          hsla(180, 11%, 35%, 0.8) 60%
+        );
+        background-size: cover;
+        background-position: center;
+        mix-blend-mode: soft-light;
+        opacity: calc(var(--card-opacity, 0) * 0.45);
+        transition: opacity 0.4s ease;
+      }
+
+      /* V-MAX overrides */
+      .vmax-card {
+        --space: 6%;
+        --angle: 133deg;
+        --sunpillar-clr-1: hsl(2, 100%, 73%);
+        --sunpillar-clr-2: hsl(53, 100%, 69%);
+        --sunpillar-clr-3: hsl(93, 100%, 69%);
+        --sunpillar-clr-4: hsl(176, 100%, 76%);
+        --sunpillar-clr-5: hsl(228, 100%, 74%);
+        --sunpillar-clr-6: hsl(283, 100%, 73%);
+      }
+      .vmax-card .holo-foil {
+        background-image:
+          var(--foil),
+          repeating-linear-gradient(
+            -33deg,
+            hsl(2, 70%, 47%) calc(var(--space) * 1),
+            hsl(228, 60%, 64%) calc(var(--space) * 2),
+            hsl(176, 55%, 39%) calc(var(--space) * 3),
+            hsl(123, 68%, 35%) calc(var(--space) * 4),
+            hsl(283, 75%, 57%) calc(var(--space) * 5),
+            hsl(2, 70%, 47%) calc(var(--space) * 6)
+          ),
+          repeating-linear-gradient(
+            var(--angle),
+            hsla(227, 53%, 12%, 0.5) 0%,
+            hsl(180, 10%, 50%) 2.5%,
+            hsl(83, 50%, 35%) 5%,
+            hsl(180, 10%, 50%) 7.5%,
+            hsla(227, 53%, 12%, 0.5) 10%,
+            hsla(227, 53%, 12%, 0.5) 15%
+          ),
+          radial-gradient(
+            farthest-corner circle at var(--pointer-x, 50%)
+              var(--pointer-y, 50%),
+            hsla(189, 76%, 77%, 0.6) 0%,
+            hsla(147, 59%, 77%, 0.6) 25%,
+            hsla(271, 55%, 69%, 0.6) 50%,
+            hsla(355, 56%, 72%, 0.6) 75%
+          );
+        background-blend-mode: difference, luminosity, soft-light;
+        background-size:
+          cover,
+          1100% 1100%,
+          600% 600%,
+          200% 200%;
+        background-position:
+          center,
+          var(--background-x, 50%) var(--background-y, 50%),
+          var(--background-x, 50%) var(--background-y, 50%),
+          var(--background-x, 50%) var(--background-y, 50%);
+        -webkit-mask-image: var(--mask, none);
+        mask-image: var(--mask, none);
+        -webkit-mask-size: cover;
+        mask-size: cover;
+        mix-blend-mode: color-dodge;
+        opacity: 1;
+        filter: brightness(calc((var(--pointer-from-center, 0) * 0.4) + 0.4))
+          contrast(2) saturate(1);
+      }
+      .vmax-card .holo-sparkle {
+        display: none;
+      }
+      .vmax-card .holo-glare {
+        background-image: radial-gradient(
+          farthest-corner circle at var(--pointer-x, 50%) var(--pointer-y, 50%),
+          hsla(0, 0%, 100%, 0.75) 0%,
+          hsl(0, 0%, 0%) 120%
+        );
+        mix-blend-mode: hard-light;
+        filter: brightness(1) contrast(1);
+        opacity: calc(0.2 + var(--pointer-from-center, 0) * 0.8);
+      }
+      .vmax-card .holo-layers::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background-image:
+          repeating-linear-gradient(
+            0deg,
+            var(--sunpillar-clr-1) calc(var(--space) * 1),
+            var(--sunpillar-clr-2) calc(var(--space) * 2),
+            var(--sunpillar-clr-3) calc(var(--space) * 3),
+            var(--sunpillar-clr-4) calc(var(--space) * 4),
+            var(--sunpillar-clr-5) calc(var(--space) * 5),
+            var(--sunpillar-clr-6) calc(var(--space) * 6),
+            var(--sunpillar-clr-1) calc(var(--space) * 7)
+          ),
+          repeating-linear-gradient(
+            var(--angle),
+            #0e152e 0%,
+            hsl(180, 10%, 60%) 3.8%,
+            hsl(180, 29%, 66%) 4.5%,
+            hsl(180, 10%, 60%) 5.2%,
+            #0e152e 10%,
+            #0e152e 12%
+          );
+        background-blend-mode: hue, hard-light;
+        background-size:
+          200% 700%,
+          300% 100%,
+          200% 100%;
+        background-position:
+          0% var(--background-y, 50%),
+          var(--background-x, 50%) var(--background-y, 50%),
+          var(--background-x, 50%) var(--background-y, 50%);
+        -webkit-mask-image: var(--mask, none);
+        mask-image: var(--mask, none);
+        -webkit-mask-size: cover;
+        mask-size: cover;
+        mix-blend-mode: lighten;
+        opacity: calc(0.3 + var(--pointer-from-center, 0) * 0.5);
+        filter: saturate(1.5);
+        pointer-events: none;
+      }
+
+      /* ── SCREEN 5 ── */
+      #screen5 {
+        background: radial-gradient(
+          ellipse at center,
+          #110522 0%,
+          #050010 100%
+        );
+      }
+
+      .mystery-title {
+        font-size: clamp(9px, 2.2vw, 13px);
+        color: var(--purple2);
+        text-align: center;
+        line-height: 2.5;
+        text-shadow: 0 0 22px var(--purple2);
+      }
+
+      .mystery-sil {
+        width: clamp(130px, 30vw, 200px);
+        height: clamp(130px, 30vw, 200px);
+        margin: 0 auto 4px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: silanim 2.5s ease-in-out infinite;
+      }
+      .mystery-sil img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        image-rendering: auto;
+        filter: brightness(0) contrast(1);
+      }
+      @keyframes silanim {
+        0%,
+        100% {
+          filter: drop-shadow(0 0 14px var(--purple2))
+            drop-shadow(0 0 4px rgba(123, 82, 171, 0.3));
+        }
+        50% {
+          filter: drop-shadow(0 0 45px var(--purple2))
+            drop-shadow(0 0 90px rgba(123, 82, 171, 0.45));
+        }
+      }
+
+      .loading-bar-wrap {
+        width: min(300px, 85vw);
+        height: 18px;
+        background: #050010;
+        border: 3px solid var(--purple2);
+        margin: 20px 0;
+        overflow: hidden;
+        box-shadow: 0 0 12px rgba(123, 82, 171, 0.3);
+      }
+      .loading-bar {
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          var(--purple2),
+          var(--pink),
+          var(--purple2)
+        );
+        background-size: 200%;
+        width: 0%;
+        box-shadow: 0 0 14px var(--purple2);
+        transition: width 3.5s ease;
+        animation: shimmer 2s linear infinite;
+      }
+      @keyframes shimmer {
+        0% {
+          background-position: 0%;
+        }
+        100% {
+          background-position: 200%;
+        }
+      }
+      .mystery-status {
+        font-size: clamp(8px, 2vw, 10px);
+        text-align: center;
+        color: var(--purple2);
+        letter-spacing: 1px;
+      }
+
+      /* ── SCREEN 4 (MORAL) ── */
+      .garoto-return {
+        margin-bottom: 18px;
+        display: flex;
+        justify-content: center;
+      }
+      .garoto-img-big {
+        width: clamp(140px, 32vw, 200px);
+        image-rendering: auto;
+        filter: drop-shadow(0 0 22px rgba(255, 215, 0, 0.55));
+        animation: float 3s ease-in-out infinite;
+      }
+
+      /* ── SCREEN 2 / 4 SIDE-BY-SIDE ── */
+      .screen2-layout {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(28px, 6vw, 117px);
+        width: min(92vw, 730px);
+        margin-bottom: 12px;
+        overflow: visible;
+      }
+      .screen2-bubble {
+        margin-bottom: 0 !important;
+        flex: 1;
+        min-width: 0;
+        max-width: none !important;
+      }
+      .screen2-layout .pokeball {
+        width: clamp(110px, 26vw, 160px);
+        height: clamp(110px, 26vw, 160px);
+      }
+      .screen2-layout .poke-pop img {
+        width: clamp(120px, 28vw, 170px);
+      }
+      .moral-layout {
+        display: flex;
+        align-items: center;
+        gap: clamp(14px, 4vw, 32px);
+        width: min(92vw, 600px);
+        padding: 0 8px;
+      }
+      .moral-layout .garoto-return {
+        margin-bottom: 0;
+        flex-shrink: 0;
+      }
+      .moral-speech {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      /* ── SCREEN 5 (MISTÉRIO + REVELAÇÃO) ── */
+      #mystery-phase5 {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: clamp(14px, 3.5vw, 24px);
+        width: 100%;
+        text-align: center;
+      }
+      .noisy-photo-wrap {
+        width: clamp(200px, 54vw, 280px);
+        height: clamp(200px, 54vw, 280px);
+        position: relative;
+        cursor: pointer;
+        overflow: hidden;
+        animation: mysteryBoxGlow 2.2s ease-in-out infinite;
+      }
+      .noisy-photo-wrap::before {
+        content: '???';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-family: var(--font);
+        font-size: clamp(22px, 6.5vw, 40px);
+        color: rgba(255, 255, 255, 0.9);
+        letter-spacing: clamp(6px, 2vw, 12px);
+        z-index: 2;
+        pointer-events: none;
+        animation: questionPulse 2s ease-in-out infinite;
+      }
+      @keyframes questionPulse {
+        0%,
+        100% {
+          opacity: 0.5;
+          text-shadow:
+            0 0 14px #fff,
+            0 0 30px rgba(255, 255, 255, 0.3);
+        }
+        50% {
+          opacity: 1;
+          text-shadow:
+            0 0 28px #fff,
+            0 0 60px rgba(255, 255, 255, 0.5),
+            0 0 90px rgba(200, 180, 255, 0.35);
+        }
+      }
+      .noisy-photo-wrap.revealed::before {
+        display: none;
+      }
+      .noisy-photo-wrap.revealed {
+        animation: none;
+        box-shadow: none;
+      }
+      @keyframes mysteryBoxGlow {
+        0%,
+        100% {
+          box-shadow:
+            0 0 18px var(--purple2),
+            0 0 40px rgba(123, 82, 171, 0.25);
+        }
+        50% {
+          box-shadow:
+            0 0 60px var(--purple2),
+            0 0 110px rgba(123, 82, 171, 0.5);
+        }
+      }
+      .noisy-photo {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        filter: blur(14px) brightness(0.18) saturate(0) contrast(1.4);
+        transition: filter 2.5s ease;
+      }
+      .noisy-photo.revealed {
+        filter: none;
+      }
+      .reveal-love {
+        text-align: center;
+        max-width: 440px;
+        margin-top: 10px;
+      }
+      .reveal-line5 {
+        font-size: clamp(9px, 2vw, 12px);
+        color: var(--purple2);
+        margin-bottom: 14px;
+        opacity: 0;
+        transform: translateY(14px);
+        transition:
+          opacity 0.8s,
+          transform 0.8s;
+        line-height: 2.1;
+        text-align: center;
+      }
+      .reveal-line5.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .heart-icon {
+        width: clamp(16px, 3.8vw, 24px);
+        vertical-align: middle;
+        margin: 0 6px;
+        animation: hbeat 1.2s ease-in-out infinite;
+      }
+
+      /* ── SCREEN 6 (CARTAS) ── */
+      #screen6 {
+        background: linear-gradient(
+          160deg,
+          #080614 0%,
+          #130828 60%,
+          #0d0520 100%
+        );
+        justify-content: flex-start;
+        padding-top: 20px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        gap: 14px;
+      }
+
+      .big-pokeball {
+        width: clamp(170px, 42vw, 270px);
+        height: clamp(170px, 42vw, 270px);
+        position: relative;
+        cursor: pointer;
+        animation: bob 3s ease-in-out infinite;
+        margin-bottom: 20px;
+      }
+
+      .reveal-content {
+        text-align: center;
+        max-width: 480px;
+        opacity: 0;
+        transition: opacity 0.8s;
+      }
+      .reveal-content.show {
+        opacity: 1;
+      }
+
+      .couple-img-area {
+        width: min(260px, 72vw);
+        height: min(220px, 60vw);
+        background: linear-gradient(135deg, #0f0520, #1a0a3a);
+        border: 4px solid var(--gold);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 22px;
+        position: relative;
+        overflow: hidden;
+        box-shadow:
+          0 0 45px rgba(255, 215, 0, 0.22),
+          0 0 90px rgba(255, 105, 180, 0.1),
+          8px 8px 0 rgba(0, 0, 0, 0.6);
+        animation: gpulse 2s ease-in-out infinite;
+      }
+      .couple-img-area img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: cover;
+        image-rendering: auto;
+      }
+      @keyframes gpulse {
+        0%,
+        100% {
+          box-shadow:
+            0 0 30px rgba(255, 215, 0, 0.2),
+            0 0 60px rgba(255, 105, 180, 0.08),
+            8px 8px 0 rgba(0, 0, 0, 0.6);
+        }
+        50% {
+          box-shadow:
+            0 0 65px rgba(255, 215, 0, 0.5),
+            0 0 110px rgba(255, 105, 180, 0.22),
+            8px 8px 0 rgba(0, 0, 0, 0.6);
+        }
+      }
+
+      .reveal-lines {
+        text-align: center;
+        margin-bottom: 24px;
+      }
+      .reveal-line {
+        font-size: clamp(8px, 1.8vw, 11px);
+        color: #d0c0ff;
+        margin-bottom: 14px;
+        opacity: 0;
+        transform: translateY(14px);
+        transition:
+          opacity 0.7s,
+          transform 0.7s;
+        line-height: 2.1;
+      }
+      .reveal-line.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .reveal-line.hi {
+        color: var(--pink2);
+      }
+      .reveal-line.gold {
+        color: var(--gold);
+      }
+
+      .final-text {
+        animation: hbeat 1.2s ease-in-out infinite;
+        opacity: 0;
+        transition: opacity 1.2s;
+      }
+      .final-text.show {
+        opacity: 1;
+      }
+      @keyframes hbeat {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        15% {
+          transform: scale(1.06);
+        }
+        30% {
+          transform: scale(1);
+        }
+        45% {
+          transform: scale(1.04);
+        }
+        70% {
+          transform: scale(1);
+        }
+      }
+      #final-text5 {
+        background: #faf6ee;
+        border: 4px solid #2c2c54;
+        box-shadow:
+          4px 4px 0 #2c2c54,
+          inset 0 0 0 2px rgba(44, 44, 84, 0.1);
+        padding: 14px 28px 22px;
+        position: relative;
+        display: inline-block;
+        margin-top: 16px;
+        color: #2c2c54;
+        font-size: clamp(10px, 2.2vw, 13px);
+        letter-spacing: 2px;
+        line-height: 2.2;
+      }
+      #final-text5::before {
+        content: '';
+        position: absolute;
+        inset: -6px;
+        pointer-events: none;
+        background:
+          radial-gradient(circle, #2c2c54 5.5px, transparent 6px) 0 0 /12px 12px
+            no-repeat,
+          radial-gradient(circle, #2c2c54 5.5px, transparent 6px) 100% 0 /12px
+            12px no-repeat,
+          radial-gradient(circle, #2c2c54 5.5px, transparent 6px) 0 100% /12px
+            12px no-repeat,
+          radial-gradient(circle, #2c2c54 5.5px, transparent 6px) 100%
+            100% /12px 12px no-repeat;
+      }
+      #final-text5::after {
+        content: '';
+        position: absolute;
+        bottom: 10px;
+        right: 14px;
+        width: 0;
+        height: 0;
+        border-left: 8px solid transparent;
+        border-right: 8px solid transparent;
+        border-top: 10px solid #2c2c54;
+        animation: blink 1s step-end infinite;
+      }
+      .choose-inner {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        white-space: nowrap;
+        color: #2c2c54;
+        font-size: clamp(10px, 2.2vw, 13px);
+        letter-spacing: 2px;
+        line-height: 2.2;
+      }
+
+      .rising-heart {
+        position: fixed;
+        bottom: -50px;
+        font-size: 22px;
+        animation: riseUp linear forwards;
+        pointer-events: none;
+        z-index: 200;
+      }
+      @keyframes riseUp {
+        0% {
+          transform: translateY(0) rotate(0) scale(1);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-110vh) rotate(540deg) scale(0.5);
+          opacity: 0;
+        }
+      }
+
+      /* ── SCREEN 7 ── */
+      #screen7 {
+        background: linear-gradient(
+          160deg,
+          #080614 0%,
+          #130828 60%,
+          #0d0520 100%
+        );
+        justify-content: flex-start;
+        padding-top: 20px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        gap: 14px;
+      }
+      .gallery-title {
+        font-size: clamp(9px, 2vw, 13px);
+        color: var(--gold);
+        text-shadow: 0 0 14px rgba(255, 215, 0, 0.4);
+        text-align: center;
+        letter-spacing: 3px;
+        flex-shrink: 0;
+      }
+      .gallery-sub {
+        font-size: 7px;
+        color: rgba(255, 255, 255, 0.2);
+        letter-spacing: 3px;
+        animation: blink 2.5s step-end infinite;
+        flex-shrink: 0;
+        visibility: hidden;
+      }
+      .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(10px, 2.5vw, 22px);
+        width: min(92vw, 520px);
+        justify-items: center;
+        flex-shrink: 0;
+        padding-bottom: 20px;
+      }
+      @media (min-width: 600px) {
+        .cards-grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          width: min(92vw, 960px);
+        }
+      }
+
+      .card-slot {
+        width: 100%;
+        aspect-ratio: 63/88;
+        cursor: pointer;
+        position: relative;
+        z-index: 1;
+        animation: cardIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .card-slot:hover {
+        z-index: 10;
+      }
+      @keyframes cardIn {
+        from {
+          opacity: 0;
+          transform: translateY(30px) scale(0.92);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .card-body {
+        width: 100%;
+        height: 100%;
+        transform-style: preserve-3d;
+      }
+      .card-flip {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        transform-style: preserve-3d;
+        transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1);
+      }
+      .card-flip.flipped {
+        transform: rotateY(180deg);
+      }
+      .card-back,
+      .card-front {
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        overflow: hidden;
+        border-radius: 8px;
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.7),
+          0 0 0 1px rgba(255, 255, 255, 0.06);
+      }
+      .card-back {
+        width: 100%;
+        height: 100%;
+        transition: filter 0.25s;
+      }
+      .card-slot:not(.flipped):hover .card-back {
+        filter: brightness(1.14);
+      }
+      .card-front {
+        position: absolute;
+        inset: 0;
+        transform: rotateY(180deg);
+      }
+      .card-back img,
+      .card-front > .card-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        image-rendering: auto;
+      }
+      .card-label {
+        font-size: 6px;
+        color: rgba(255, 255, 255, 0.22);
+        text-align: center;
+        margin-top: 7px;
+        letter-spacing: 2px;
+        animation: blink 2s step-end infinite;
+        transition: opacity 0.5s;
+        visibility: hidden;
+      }
+      .card-slot.flipped .card-label {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* ── ZOOM MODAL ── */
+      #card-zoom-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #zoom-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(4, 1, 18, 0.92);
+        backdrop-filter: blur(12px);
+        cursor: pointer;
+        animation: fadein 0.3s ease;
+      }
+      @keyframes fadein {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      #zoom-card-wrapper {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+        animation: zoomin 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      @keyframes zoomin {
+        from {
+          transform: scale(0.8) translateY(20px);
+          opacity: 0;
+        }
+        to {
+          transform: none;
+          opacity: 1;
+        }
+      }
+      #zoom-card-body {
+        width: min(52vw, 400px);
+        aspect-ratio: 63/88;
+        position: relative;
+        border-radius: 10px;
+        overflow: hidden;
+        cursor: default;
+        transform-style: preserve-3d;
+        box-shadow:
+          0 0 4px 2px rgba(200, 180, 255, 0.18),
+          0 0 28px 8px rgba(150, 100, 255, 0.15),
+          0 30px 80px rgba(0, 0, 0, 0.9);
+      }
+      #zoom-card-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        image-rendering: auto;
+        transform: translateZ(0);
+      }
+
+      /* ── UTILS ── */
+      .section-title {
+        font-size: clamp(11px, 3vw, 16px);
+        color: var(--gold);
+        text-align: center;
+        text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        margin-bottom: 16px;
+      }
+      .subtitle {
+        font-size: clamp(7px, 1.8vw, 10px);
+        color: #9a8aaa;
+        text-align: center;
+        line-height: 2.2;
+        max-width: 380px;
+      }
+      .tap-hint {
+        font-size: 8px;
+        color: rgba(255, 255, 255, 0.3);
+        animation: blink 1.5s step-end infinite;
+        margin-top: 10px;
+      }
+      .mb-sm {
+        margin-bottom: 12px;
+      }
+      .mb-md {
+        margin-bottom: 22px;
+      }
+      .mb-lg {
+        margin-bottom: 36px;
+      }
+      .text-pink {
+        color: var(--pink);
+      }
+      .text-gold {
+        color: var(--gold);
+      }
+
+      /* ── CAUGHT POKÉMON GRID ── */
+      .caught-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        flex-shrink: 0;
+        padding-bottom: 24px;
+      }
+      .caught-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(12px, 3vw, 22px);
+        width: min(96vw, 540px);
+      }
+      .caught-cell {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: clamp(14px, 3.5vw, 22px) 6px clamp(10px, 2.5vw, 16px);
+        position: relative;
+        overflow: hidden;
+        opacity: 0;
+        transform: translateY(18px) scale(0.93);
+        animation: cellIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      @keyframes cellIn {
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      .caught-poke-img {
+        width: clamp(72px, 18vw, 110px);
+        height: clamp(72px, 18vw, 110px);
+        object-fit: contain;
+        image-rendering: auto;
+        animation: pkfloat 2s ease-in-out infinite;
+        filter: drop-shadow(0 6px 16px rgba(255, 200, 80, 0.55));
+      }
+      .caught-divider {
+        width: min(96vw, 540px);
+        height: 1px;
+        margin: 20px 0;
+        flex-shrink: 0;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 215, 0, 0.25),
+          transparent
+        );
+      }
+      .coll-sub {
+        font-size: 6px;
+        color: rgba(255, 255, 255, 0.2);
+        letter-spacing: 3px;
+        margin-bottom: 14px;
+      }
+
+      /* ── GAROTO CORNER ── */
+      #garoto-corner{position:fixed;bottom:16px;right:16px;z-index:200;
+        display:flex;flex-direction:column;align-items:flex-end;
+        opacity:0;pointer-events:none;transition:opacity .5s ease;cursor:pointer}
+      #garoto-corner.show{opacity:1;pointer-events:all}
+      .garoto-corner-bubble{background:#faf6ee;border:3px solid #2c2c54;
+        padding:8px 14px;font-size:clamp(7px,1.8vw,9px);color:#2c2c54;
+        margin-bottom:8px;position:relative;box-shadow:3px 3px 0 #2c2c54;white-space:nowrap;
+        opacity:0;transform:translateY(8px) scale(.95);
+        transition:opacity .18s,transform .18s;pointer-events:none}
+      .garoto-corner-bubble::after{content:'';position:absolute;bottom:-12px;right:18px;
+        border-left:7px solid transparent;border-right:7px solid transparent;
+        border-top:11px solid #2c2c54}
+      .garoto-corner-bubble::before{content:'';position:absolute;bottom:-8px;right:20px;
+        border-left:5px solid transparent;border-right:5px solid transparent;
+        border-top:8px solid #faf6ee;z-index:1}
+      #garoto-corner:hover .garoto-corner-bubble{opacity:1;transform:translateY(0) scale(1)}
+      .garoto-corner-img{width:clamp(72px,16vw,100px);image-rendering:auto;
+        filter:drop-shadow(0 4px 12px rgba(255,215,0,.25));
+        animation:float 3s ease-in-out infinite;transition:filter .2s}
+      #garoto-corner:hover .garoto-corner-img{filter:drop-shadow(0 0 22px rgba(255,215,0,.65))}
+
+      /* ── SCROLLBAR ── */
+      #screen6::-webkit-scrollbar {
+        width: 5px;
+      }
+      #screen6::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.02);
+        border-radius: 10px;
+      }
+      #screen6::-webkit-scrollbar-thumb {
+        background: linear-gradient(to bottom, var(--gold), var(--pink));
+        border-radius: 10px;
+        box-shadow: 0 0 8px rgba(255, 215, 0, 0.35);
+      }
+      #screen6::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(to bottom, #ffe033, #ff85c2);
+        box-shadow: 0 0 14px rgba(255, 215, 0, 0.6);
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="particles-canvas"></canvas>
+    <div id="pb-flash"></div>
+
+    <!-- ══════════════════════════════════════════════
+     TELA 1 — INTRO
+══════════════════════════════════════════════ -->
+    <section class="screen active" id="screen1">
+      <div class="stars" id="stars-container"></div>
+
+      <div class="title-badge mb-md">Every journey begins with a choice.</div>
+
+      <div class="tw-box">
+        <div class="tw-text" id="tw-text1"></div>
+        <div class="tw-choices" id="tw-choices1">
+          <div class="tw-choice" onclick="goTo(2)">▶ Ver o que está dentro</div>
+          <div class="tw-choice" id="collection-shortcut" style="display:none" onclick="goTo(6)">▶ Ir para minha coleção</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 18px">
+        <div
+          class="tw-choice"
+          style="opacity: 0.45; font-size: 8px; letter-spacing: 0.08em"
+          onclick="goTo(6)"
+        >
+          ↷ ir direto pra coleção
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+     TELA 2 — POKÉBOLA
+══════════════════════════════════════════════ -->
+    <section class="screen" id="screen2">
+      <div class="screen2-layout">
+        <div
+          class="tw-box screen2-bubble"
+          id="screen2-speech"
+          style="display: none; opacity: 0"
+        >
+          <div class="tw-text" id="tw-text2"></div>
+          <div class="tw-choices" id="tw-choices2">
+            <div class="tw-choice" onclick="goTo(3)">▶ Continuar</div>
+          </div>
+        </div>
+        <div class="pokeball-wrap" style="margin-bottom: 0">
+          <div class="pokeball" id="pokeball2" onclick="openBall(this, 2)">
+            <img
+              class="pokeball-img"
+              src="recursos/pokeball.png"
+              alt=""
+              id="pb2-img"
+            />
+            <div class="glow-ring"></div>
+            <div class="poke-pop" id="poke-pop2">
+              <img src="recursos/garoto-pokemon/garoto.png" alt="" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="tap-hint" id="tap-hint2" style="margin-top: 4px">
+        [ clique na pokébola ]
+      </p>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+     TELA 3 — MINIJOGO
+══════════════════════════════════════════════ -->
+    <section class="screen" id="screen3">
+      <div class="game-hud" id="game-hud">
+        <div class="hud-counter">
+          ✦ <span id="catch-count">0</span> / 9 capturados
+        </div>
+        <div class="poke-slots" id="poke-slots"></div>
+      </div>
+      <div class="game-area" id="game-area"></div>
+
+      <div class="completion-overlay" id="compl-overlay">
+        <div class="section-title text-gold mb-sm">Missão cumprida!</div>
+        <div class="compat-bar-wrap">
+          <div class="compat-bar" id="compat-bar"></div>
+        </div>
+        <div class="subtitle mb-lg" style="font-size: 7px; color: #5a4a7a">
+          Todos os pokémons estão de volta.<br />
+          O garoto pode descansar agora.
+        </div>
+        <button class="pixel-btn" onclick="goTo(4)">▶ Continuar</button>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+     TELA 4 — LIÇÃO DE MORAL
+══════════════════════════════════════════════ -->
+    <section class="screen" id="screen4">
+      <div class="moral-layout">
+        <div class="moral-speech">
+          <div class="tw-box" style="margin-bottom: 0">
+            <div class="tw-text" id="tw-text4"></div>
+            <div class="tw-choices" id="tw-choices4">
+              <div class="tw-choice" onclick="goTo(5)">▶ Continuar</div>
+            </div>
+          </div>
+        </div>
+        <div class="garoto-return">
+          <img
+            src="recursos/garoto-pokemon/garoto.png"
+            alt=""
+            class="garoto-img-big"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+     TELA 5 — MISTÉRIO + REVELAÇÃO
+══════════════════════════════════════════════ -->
+    <section class="screen" id="screen5">
+      <div id="mystery-phase5">
+        <div class="mystery-title">
+          Mas existe uma descoberta<br />ainda mais rara...
+        </div>
+        <div
+          class="noisy-photo-wrap"
+          id="mystery-photo-wrap"
+          onclick="revealMystery5()"
+        >
+          <img id="mystery-photo5" src="" alt="" class="noisy-photo" />
+        </div>
+        <p class="tap-hint">[ toque para revelar ]</p>
+      </div>
+
+      <div
+        class="reveal-love"
+        id="reveal-love5"
+        style="opacity: 0; pointer-events: none; transition: opacity 0.8s"
+      >
+        <div class="reveal-line5" id="rline5-2">
+          Depois de todas as aventuras...
+        </div>
+        <div class="reveal-line5" id="rline5-3">
+          Depois de todos os caminhos percorridos...
+        </div>
+        <div class="reveal-line5" id="rline5-4" style="color: var(--pink2)">
+          Entre todos os pokémons do mundo,<br />entre todas as pessoas que já
+          cruzaram<br />o meu caminho...
+        </div>
+        <div class="reveal-line5" id="rline5-5" style="color: var(--gold)">
+          A minha escolha foi você.
+        </div>
+        <div
+          class="final-text"
+          id="final-text5"
+          onclick="goTo(6)"
+          style="cursor: pointer"
+        >
+          Eu escolho você!
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+     TELA 6 — CARTAS
+══════════════════════════════════════════════ -->
+    <section class="screen" id="screen6">
+      <div class="gallery-title">✦ Sua Coleção ✦</div>
+      <div class="gallery-sub">CLIQUE PARA REVELAR</div>
+      <div class="cards-grid" id="cards-grid"></div>
+      <div class="caught-divider"></div>
+      <div class="caught-section">
+        <div class="coll-sub">✦ POKÉMONS CAPTURADOS ✦</div>
+        <div class="caught-grid" id="caught-grid"></div>
+      </div>
+    </section>
+
+    <!-- Garoto corner -->
+    <div id="garoto-corner" onclick="goTo(1)">
+      <div class="garoto-corner-bubble">Voltar ao início?</div>
+      <img class="garoto-corner-img" src="recursos/garoto-pokemon/garoto.png" alt="">
+    </div>
+
+    <!-- Zoom modal -->
+    <div id="card-zoom-modal" style="display: none">
+      <div id="zoom-backdrop" onclick="closeZoom()"></div>
+      <div id="zoom-card-wrapper">
+        <div id="zoom-card-body">
+          <img id="zoom-card-img" src="" alt="carta" />
+          <div class="holo-layers">
+            <div class="holo-layer holo-foil"></div>
+            <div class="holo-layer holo-sparkle"></div>
+            <div class="holo-layer holo-glare"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* ── CONFIG ── */
+      const CONFIG = {
+        cards: [
+          { src: 'cards/garoto.png', name: 'Garoto' },
+          { src: 'cards/sete.png', name: 'Sete' },
+          { src: 'cards/pie.png', name: 'Pie' },
+          {
+            src: 'cards/kezia.png',
+            name: 'Kezia',
+            foil: 'cards/overlay-cards/foil-overlay.webp',
+            mask: 'cards/overlay-cards/mask-overlay.webp',
+          },
+        ],
+        card_back: 'cards/back-card.jpg',
+      };
+
+      /* ── PARTICLES ── */
+      const cvs = document.getElementById('particles-canvas');
+      const cx = cvs.getContext('2d');
+      let parts = [];
+      function resizeCvs() {
+        cvs.width = innerWidth;
+        cvs.height = innerHeight;
+      }
+      addEventListener('resize', resizeCvs);
+      resizeCvs();
+
+      class P {
+        constructor(x, y, type = 'confetti') {
+          this.x = x ?? Math.random() * cvs.width;
+          this.y = y ?? -20;
+          this.type = type;
+          this.sz =
+            type === 'heart' ? 18 + Math.random() * 18 : 5 + Math.random() * 8;
+          this.vx = (Math.random() - 0.5) * 5;
+          this.vy =
+            type === 'heart'
+              ? -(2.5 + Math.random() * 3.5)
+              : 2 + Math.random() * 3;
+          this.g = type === 'heart' ? -0.03 : 0.14;
+          this.rot = Math.random() * Math.PI * 2;
+          this.rs = (Math.random() - 0.5) * 0.18;
+          this.a = 1;
+          this.d = 0.006 + Math.random() * 0.005;
+          const cols = [
+            '#FF69B4',
+            '#FFD700',
+            '#FF1493',
+            '#CC0000',
+            '#FF85C2',
+            '#FFC300',
+            '#fff',
+          ];
+          this.col = cols[Math.floor(Math.random() * cols.length)];
+        }
+        tick() {
+          this.x += this.vx;
+          this.y += this.vy;
+          this.vy += this.g;
+          this.vx *= 0.99;
+          this.rot += this.rs;
+          this.a -= this.d;
+        }
+        draw() {
+          if (this.a <= 0) return;
+          cx.save();
+          cx.globalAlpha = this.a;
+          cx.translate(this.x, this.y);
+          cx.rotate(this.rot);
+          if (this.type === 'heart') {
+            cx.font = `${this.sz}px serif`;
+            cx.textAlign = 'center';
+            cx.textBaseline = 'middle';
+            cx.fillText('❤️', 0, 0);
+          } else {
+            cx.fillStyle = this.col;
+            cx.fillRect(-this.sz / 2, -this.sz / 3, this.sz, this.sz * 0.6);
+          }
+          cx.restore();
+        }
+      }
+
+      function launchConfetti(x, y, n = 60) {
+        for (let i = 0; i < n; i++)
+          parts.push(
+            new P(
+              x + (Math.random() - 0.5) * 100,
+              y + (Math.random() - 0.5) * 50,
+              'confetti',
+            ),
+          );
+      }
+      function launchHearts(n = 15) {
+        for (let i = 0; i < n; i++)
+          setTimeout(() => {
+            const p = new P(
+              60 + Math.random() * (cvs.width - 120),
+              cvs.height + 20,
+              'heart',
+            );
+            p.vy = -(2.5 + Math.random() * 4.5);
+            p.g = -0.025;
+            p.d = 0.0035;
+            p.sz = 22 + Math.random() * 30;
+            parts.push(p);
+          }, i * 180);
+      }
+      const _heartImgs = [
+        'coracao-vermelho',
+        'coracao-rosa',
+        'coracao-roxo',
+        'coracao-amarelo',
+        'coracao-azul',
+      ];
+      function launchImageHearts(n = 18) {
+        for (let i = 0; i < n; i++)
+          setTimeout(() => {
+            const h = document.createElement('img');
+            h.src =
+              'recursos/coracoes/' +
+              _heartImgs[Math.floor(Math.random() * _heartImgs.length)] +
+              '.png';
+            h.className = 'rising-heart';
+            h.style.left = 4 + Math.random() * 90 + 'vw';
+            h.style.width = 16 + Math.random() * 22 + 'px';
+            h.style.animationDuration = 2.5 + Math.random() * 3 + 's';
+            document.body.appendChild(h);
+            setTimeout(() => h.remove(), 7000);
+          }, i * 220);
+      }
+      (function loop() {
+        cx.clearRect(0, 0, cvs.width, cvs.height);
+        parts = parts.filter((p) => p.a > 0);
+        parts.forEach((p) => {
+          p.tick();
+          p.draw();
+        });
+        requestAnimationFrame(loop);
+      })();
+
+      /* ── JOURNEY STATE ── */
+      function markJourneyComplete(){ localStorage.setItem('poke-love-done','1'); }
+      function hasCompletedJourney(){ return localStorage.getItem('poke-love-done')==='1'; }
+
+      /* ── SCREEN TRANSITIONS ── */
+      let cur = 1;
+      function goTo(n) {
+        const gc=document.getElementById('garoto-corner');
+        if(gc) gc.classList.remove('show');
+        if(cur === 3) _bgmStop();
+        if(cur === 5) _loveStop();
+        document.getElementById(`screen${cur}`).classList.remove('active');
+        setTimeout(() => {
+          document.getElementById(`screen${n}`).classList.add('active');
+          INIT[n] && INIT[n]();
+        }, 450);
+        cur = n;
+      }
+
+      /* ── SOUND FX ── */
+      const _sfx = {
+        bgm:     new Audio('recursos/sounds/Metallica-Enter Sandman.mp3'),
+        love:    new Audio('recursos/sounds/Ed Sheeran - Photograph (Karaoke Version).mp3'),
+        click:   new Audio('recursos/sounds/click-button.mp3'),
+        cardflip: new Audio('recursos/sounds/card-flipping.mp3'),
+        success: new Audio('recursos/sounds/sucesso-catch.mp3'),
+        fail:    new Audio('recursos/sounds/falha-catch.mp3'),
+      };
+      _sfx.bgm.loop  = true; _sfx.bgm.volume  = 0.35;
+      _sfx.love.loop = true; _sfx.love.volume = 0.45;
+      _sfx.click.volume = 0.5; _sfx.success.volume = 0.7; _sfx.fail.volume = 0.7;
+      function _bgmPlay(){  _sfx.bgm.currentTime=0;  _sfx.bgm.play().catch(()=>{}); }
+      function _bgmStop(){  _sfx.bgm.pause();  _sfx.bgm.currentTime=0; }
+      function _lovePlay(){ _sfx.love.currentTime=10; _sfx.love.play().catch(()=>{}); }
+      function _loveStop(){ _sfx.love.pause(); _sfx.love.currentTime=0; }
+      function _sfxPlay(key){ _sfx[key].currentTime=0; _sfx[key].play().catch(()=>{}); }
+      document.addEventListener('click', e=>{
+        if(e.target.closest('.pixel-btn, .tw-choice')) _sfxPlay('click');
+      }, true);
+
+      /* ── TYPING SOUND ── */
+      let _ac = null;
+      function _playBlip() {
+        try {
+          if (!_ac) _ac = new (window.AudioContext || window.webkitAudioContext)();
+          if (_ac.state === 'suspended') _ac.resume();
+          const o = _ac.createOscillator();
+          const g = _ac.createGain();
+          o.connect(g); g.connect(_ac.destination);
+          o.type = 'square';
+          o.frequency.value = 500 + Math.random() * 140;
+          g.gain.setValueAtTime(0.06, _ac.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, _ac.currentTime + 0.055);
+          o.start(_ac.currentTime);
+          o.stop(_ac.currentTime + 0.055);
+        } catch(e) {}
+      }
+
+      /* ── TYPEWRITER ── */
+      function typewrite(el, lines, delay = 42, done = null) {
+        el.innerHTML = '';
+        let li = 0,
+          ci = 0,
+          full = '';
+        function tick() {
+          if (li >= lines.length) {
+            el.innerHTML = full.replace(/\n/g, '<br>');
+            done && done();
+            return;
+          }
+          const line = lines[li];
+          if (ci < line.length) {
+            const ch = line[ci];
+            full += ch;
+            el.innerHTML =
+              full.replace(/\n/g, '<br>') + '<span class="cursor"></span>';
+            if (ch.trim()) _playBlip();
+            ci++;
+            setTimeout(tick, delay);
+          } else {
+            full += '\n';
+            li++;
+            ci = 0;
+            setTimeout(tick, delay * 9);
+          }
+        }
+        tick();
+      }
+
+      /* ── FLASH UTIL ── */
+      function flash() {
+        const f = document.getElementById('pb-flash');
+        f.classList.add('on');
+        setTimeout(() => f.classList.remove('on'), 200);
+      }
+
+      /* ── CURSOR / TOUCH TRACKING (pokemon flee) ── */
+      let mouseX3 = innerWidth / 2,
+        mouseY3 = innerHeight / 2;
+      function trackPtr(e) {
+        const t = e.touches ? e.touches[0] : e;
+        if (t) {
+          mouseX3 = t.clientX;
+          mouseY3 = t.clientY;
+        }
+      }
+      document.addEventListener('mousemove', trackPtr);
+      document.addEventListener('touchmove', trackPtr, { passive: true });
+      let gameLoopRaf = null;
+
+      /* ── SCREEN INITS ── */
+      const INIT = {};
+
+      INIT[1] = function () {
+        const sc = document.getElementById('stars-container');
+        sc.innerHTML = '';
+        for (let i = 0; i < 70; i++) {
+          const s = document.createElement('div');
+          s.className = 'star';
+          const sz = Math.random() * 3 + 0.8;
+          s.style.cssText = `width:${sz}px;height:${sz}px;top:${Math.random() * 60}%;left:${Math.random() * 100}%;
+      animation-delay:${Math.random() * 4}s;animation-duration:${1.5 + Math.random() * 2.5}s`;
+          sc.appendChild(s);
+        }
+        typewrite(
+          document.getElementById('tw-text1'),
+          [
+            'Às vezes é óbvia.',
+            '',
+            'Às vezes chega disfarçada...',
+            '',
+            'de uma pokébola no meio do nada.',
+          ],
+          42,
+          () =>
+            setTimeout(() => {
+              document.getElementById('tw-choices1').classList.add('show');
+              if(hasCompletedJourney()){
+                document.getElementById('collection-shortcut').style.display='';
+              }
+            }, 500),
+        );
+      };
+
+      INIT[2] = function () {
+        const b = document.getElementById('pokeball2');
+        b.classList.remove('opened');
+        b.style.animation = '';
+        document.getElementById('pb2-img').src = 'recursos/pokeball.png';
+        document.getElementById('btn2').style.display = 'none';
+        const sp = document.getElementById('screen2-speech');
+        sp.style.display = 'none';
+        sp.style.opacity = '0';
+        sp.style.transition = '';
+        document.getElementById('tw-text2').innerHTML = '';
+        document.getElementById('tw-choices2').classList.remove('show');
+        const hint2 = document.getElementById('tap-hint2');
+        if (hint2) hint2.style.display = '';
+        const pop = document.getElementById('poke-pop2');
+        if (pop) pop.classList.remove('show');
+      };
+
+      function openBall(el, screenId) {
+        if (el.classList.contains('opened')) return;
+        if (screenId === 2) {
+          const h = document.getElementById('tap-hint2');
+          if (h) h.style.display = 'none';
+        }
+        el.style.animation = 'shake .8s ease-in-out';
+        setTimeout(() => {
+          flash();
+          setTimeout(() => {
+            el.style.animation = 'none';
+            el.classList.add('opened');
+            const img = el.querySelector('.pokeball-img');
+            if (img) img.src = 'recursos/pokeball-2.png';
+            const rect = el.getBoundingClientRect();
+            launchConfetti(
+              rect.left + rect.width / 2,
+              rect.top + rect.height / 2,
+              60,
+            );
+            const pop = el.querySelector('.poke-pop');
+            if (pop) pop.classList.add('show');
+            if (screenId === 2) {
+              const sp = document.getElementById('screen2-speech');
+              sp.style.display = 'block';
+              requestAnimationFrame(() =>
+                requestAnimationFrame(() => {
+                  sp.style.transition = 'opacity .55s ease';
+                  sp.style.opacity = '1';
+                }),
+              );
+            }
+            if (screenId === 2)
+              setTimeout(() => {
+                typewrite(
+                  document.getElementById('tw-text2'),
+                  [
+                    'Ei! Você atendeu!',
+                    '',
+                    'Eu... pode ser que eu tenha',
+                    'soltado todos os seus pokémons.',
+                    '',
+                    'Acidentalmente.',
+                    '',
+                    'Todos. Os. Nove.',
+                    '',
+                    'Me ajuda?',
+                  ],
+                  42,
+                  () =>
+                    setTimeout(() => {
+                      document
+                        .getElementById('tw-choices2')
+                        .classList.add('show');
+                    }, 600),
+                );
+              }, 500);
+          }, 230);
+        }, 800);
+      }
+
+      /* ── CATCH GAME – "Gotta Catch 'Em All!" ── */
+      const POKE_POOL = [
+        {
+          id: 0,
+          src: 'recursos/garoto-pokemon/garoto-pokemon1.png',
+          label: 'Garoto',
+        },
+        {
+          id: 1,
+          src: 'recursos/garoto-pokemon/garoto-pokemon2.png',
+          label: 'Garoto',
+        },
+        {
+          id: 2,
+          src: 'recursos/garoto-pokemon/garoto-pokemon3.png',
+          label: 'Garoto',
+        },
+        { id: 3, src: 'recursos/pie-pokemon/pie-pokemon1.png', label: 'Pie' },
+        { id: 4, src: 'recursos/pie-pokemon/pie-pokemon2.png', label: 'Pie' },
+        { id: 5, src: 'recursos/pie-pokemon/pie-pokemon3.png', label: 'Pie' },
+        {
+          id: 6,
+          src: 'recursos/sete-pokemon/sete-pokemon1.png',
+          label: 'Sete',
+        },
+        {
+          id: 7,
+          src: 'recursos/sete-pokemon/sete-pokemon2.png',
+          label: 'Sete',
+        },
+        {
+          id: 8,
+          src: 'recursos/sete-pokemon/sete-pokemon3.png',
+          label: 'Sete',
+        },
+      ];
+      const GOAL = 9;
+      let caughtSet = new Set(),
+        activeMap = new Map(),
+        catchCount3 = 0,
+        gameActive3 = false,
+        spawnTimer3 = null;
+
+      INIT[3] = function () {
+        caughtSet.clear();
+        activeMap.forEach((s) => s.el && s.el.remove());
+        activeMap.clear();
+        catchCount3 = 0;
+        gameActive3 = true;
+        document.getElementById('catch-count').textContent = '0';
+        document.getElementById('game-area').innerHTML = '';
+        document.getElementById('compl-overlay').classList.remove('show');
+        document.getElementById('compat-bar').style.width = '0%';
+        buildSlots3();
+        if (gameLoopRaf) {
+          cancelAnimationFrame(gameLoopRaf);
+          gameLoopRaf = null;
+        }
+        gameLoopRaf = requestAnimationFrame(gameLoop3);
+        spawnTimer3 = setTimeout(trySpawn3, 400 + Math.random() * 600); // primeiro spawn logo no início
+        _bgmPlay();
+      };
+
+      function buildSlots3() {
+        const el = document.getElementById('poke-slots');
+        el.innerHTML = '';
+        POKE_POOL.forEach((p) => {
+          const slot = document.createElement('div');
+          slot.className = 'poke-slot';
+          slot.id = 'slot-' + p.id;
+          const img = document.createElement('img');
+          img.src = p.src;
+          img.alt = p.label;
+          slot.appendChild(img);
+          el.appendChild(slot);
+        });
+      }
+
+      /* Physics loop — runs every frame while game is active */
+      function gameLoop3() {
+        if (!gameActive3) {
+          gameLoopRaf = null;
+          return;
+        }
+        const FLEE_R = 140,
+          FLEE_F = 7,
+          WANDER = 0.16,
+          DAMP = 0.87,
+          MAX_V = 4.5,
+          HUD_H = 100;
+
+        activeMap.forEach((s, id) => {
+          if (!s.ready || s.catching) return; // skip during spawn anim or catch attempt
+          let { x, y, vx, vy, sz, el } = s;
+          const half = sz / 2;
+
+          // Random wander impulse
+          vx += (Math.random() - 0.5) * WANDER * 2;
+          vy += (Math.random() - 0.5) * WANDER * 2;
+
+          // Flee from cursor/touch — nonlinear: strongest when closest
+          const dx = x - mouseX3,
+            dy = y - mouseY3;
+          const dist = Math.hypot(dx, dy);
+          if (dist < FLEE_R && dist > 1) {
+            const f = FLEE_F * Math.pow((FLEE_R - dist) / FLEE_R, 1.4);
+            vx += (dx / dist) * f;
+            vy += (dy / dist) * f;
+          }
+
+          // Weak center pull to prevent corner camping
+          vx += (innerWidth * 0.5 - x) * 0.00035;
+          vy += (innerHeight * 0.5 - y) * 0.00035;
+
+          vx *= DAMP;
+          vy *= DAMP;
+
+          // Speed cap
+          const spd = Math.hypot(vx, vy);
+          if (spd > MAX_V) {
+            vx = (vx / spd) * MAX_V;
+            vy = (vy / spd) * MAX_V;
+          }
+
+          x += vx;
+          y += vy;
+
+          // Bounce off edges
+          if (x < half) {
+            x = half;
+            vx = Math.abs(vx) * 0.85;
+          }
+          if (x > innerWidth - half) {
+            x = innerWidth - half;
+            vx = -Math.abs(vx) * 0.85;
+          }
+          if (y < HUD_H + half) {
+            y = HUD_H + half;
+            vy = Math.abs(vy) * 0.85;
+          }
+          if (y > innerHeight - half) {
+            y = innerHeight - half;
+            vy = -Math.abs(vy) * 0.85;
+          }
+
+          s.x = x;
+          s.y = y;
+          s.vx = vx;
+          s.vy = vy;
+          el.style.left = x - half + 'px';
+          el.style.top = y - half + 'px';
+          // Tilt sprite based on horizontal velocity (lean into movement)
+          const tilt = Math.min(Math.max(vx * 2.8, -28), 28);
+          el.style.transform = `scale(1) rotate(${tilt}deg)`;
+        });
+
+        gameLoopRaf = requestAnimationFrame(gameLoop3);
+      }
+
+      function trySpawn3() {
+        if (!gameActive3) return;
+        const onScreen = document.querySelectorAll('.poke-sprite').length;
+        if (onScreen < 2) {
+          const uncaught = POKE_POOL.filter(
+            (p) => !caughtSet.has(p.id) && !activeMap.has(p.id),
+          );
+          if (uncaught.length > 0) {
+            const pick = uncaught[Math.floor(Math.random() * uncaught.length)];
+            spawnPoke3(pick);
+          }
+        }
+        // Delay varia bastante conforme o estado da tela:
+        // tela vazia → reaparece logo; 1 na tela → espera muito mais (às vezes quase 5s);
+        // 2 na tela → aguarda antes de checar de novo
+        const now = document.querySelectorAll('.poke-sprite').length;
+        const delay =
+          now === 0
+            ? 600 + Math.random() * 900 // 0.6–1.5s: evita tela vazia
+            : now === 1
+              ? 1200 + Math.random() * 3800 // 1.2–5s: às vezes sozinho por um tempo
+              : 2000 + Math.random() * 2500; // 2–4.5s: checar se algum fugiu
+        spawnTimer3 = setTimeout(trySpawn3, delay);
+      }
+
+      function spawnPoke3(poke) {
+        const area = document.getElementById('game-area');
+        const sz = Math.min(112, Math.round(innerWidth * 0.25));
+        const half = sz / 2,
+          pad = sz + 32;
+        const startX = pad + Math.random() * (innerWidth - pad * 2);
+        const startY = 105 + Math.random() * (innerHeight - 240);
+
+        const el = document.createElement('div');
+        el.className = 'poke-sprite';
+        el.style.width = sz + 'px';
+        el.style.height = sz + 'px';
+        el.style.left = startX - half + 'px';
+        el.style.top = startY - half + 'px';
+
+        // poke-inner: carries CSS wiggle animation (separate from outer transform)
+        const inner = document.createElement('div');
+        inner.className = 'poke-inner';
+        const img = document.createElement('img');
+        img.src = poke.src;
+        img.alt = poke.label;
+        inner.appendChild(img);
+        el.appendChild(inner);
+
+        // SVG timer ring
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        const rs = sz + 20,
+          R = rs / 2 - 5,
+          circ = 2 * Math.PI * R;
+        svg.setAttribute('width', rs);
+        svg.setAttribute('height', rs);
+        svg.setAttribute('viewBox', `0 0 ${rs} ${rs}`);
+        svg.style.cssText = `position:absolute;top:-10px;left:-10px;pointer-events:none;overflow:visible`;
+
+        const mkC = (stroke, sw, dash) => {
+          const c = document.createElementNS(ns, 'circle');
+          c.setAttribute('cx', rs / 2);
+          c.setAttribute('cy', rs / 2);
+          c.setAttribute('r', R);
+          c.setAttribute('fill', 'none');
+          c.setAttribute('stroke', stroke);
+          c.setAttribute('stroke-width', sw);
+          if (dash) {
+            c.setAttribute('stroke-dasharray', circ);
+            c.setAttribute('stroke-dashoffset', 0);
+            c.setAttribute('stroke-linecap', 'round');
+            c.style.transformOrigin = `${rs / 2}px ${rs / 2}px`;
+            c.style.transform = 'rotate(-90deg)';
+          }
+          return c;
+        };
+        const arc = mkC('#FFD700', 3, true);
+        arc.style.transition = 'stroke-dashoffset 4.5s linear,stroke 1.5s ease';
+        svg.appendChild(mkC('rgba(255,255,255,.1)', 3, false));
+        svg.appendChild(arc);
+        el.appendChild(svg);
+
+        // Extended invisible hit zone so clicks/taps on the edge still register
+        const hit = document.createElement('div');
+        hit.style.cssText =
+          'position:absolute;inset:-20px;border-radius:50%;z-index:15;cursor:pointer';
+        hit.addEventListener('click', (e) => {
+          e.stopPropagation();
+          startCatch(poke, el);
+        });
+        hit.addEventListener(
+          'touchstart',
+          (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            startCatch(poke, el);
+          },
+          { passive: false },
+        );
+        el.appendChild(hit);
+
+        area.appendChild(el);
+        const stateObj = {
+          el,
+          fleeTimer: null,
+          ready: false,
+          x: startX,
+          y: startY,
+          vx: (Math.random() - 0.5) * 4,
+          vy: (Math.random() - 0.5) * 4,
+          sz,
+        };
+        activeMap.set(poke.id, stateObj);
+
+        // Spawn animation → then hand off to physics loop
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            el.classList.add('spawned');
+            // After spawn transition (~300ms), clear CSS transform control and enable physics tilt
+            setTimeout(() => {
+              el.style.transition = 'opacity .22s'; // remove transform from transition so JS can set it per frame
+              stateObj.ready = true;
+            }, 320);
+            // Start timer ring drain
+            setTimeout(() => {
+              arc.style.strokeDashoffset = circ;
+              setTimeout(() => {
+                arc.style.stroke = '#FF4444';
+              }, 1600);
+            }, 80);
+          }),
+        );
+
+        const ft = setTimeout(() => fleePoke3(poke.id), 4650);
+        stateObj.fleeTimer = ft;
+      }
+
+      function startCatch(poke, el) {
+        if (!activeMap.has(poke.id)) return;
+        const state = activeMap.get(poke.id);
+        if (state.catching) return;
+        state.catching = true;
+        clearTimeout(state.fleeTimer);
+
+        // Freeze the sprite and get its center
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2,
+          cy = r.top + r.height / 2;
+        el.style.opacity = '0';
+        el.style.transition = 'opacity .12s';
+
+        // Create pokeball at sprite position
+        const bsz = Math.max(state.sz * 0.9, 58);
+        const ball = document.createElement('div');
+        ball.className = 'catch-ball';
+        ball.style.cssText = `left:${cx - bsz / 2}px;top:${cy - bsz / 2}px;width:${bsz}px;height:${bsz}px`;
+        const bImg = document.createElement('img');
+        bImg.src = 'recursos/pokeball.png';
+        ball.appendChild(bImg);
+        document.body.appendChild(ball);
+
+        const caught = Math.random() < 0.65;
+        const shakes = caught ? 3 : 1 + Math.floor(Math.random() * 2); // 3 = caught, 1-2 = break free
+        let done = 0;
+
+        function nextShake() {
+          if (done >= shakes) {
+            if (caught) {
+              // SUCCESS — gold flash, confetti, register catch
+              ball.style.animation = 'ballCaught .75s ease-out forwards';
+              _sfxPlay('success');
+              launchConfetti(cx, cy, 35);
+              const lbl = document.createElement('div');
+              lbl.className = 'catch-label';
+              lbl.textContent = '✦ capturado!';
+              lbl.style.left = cx - 38 + 'px';
+              lbl.style.top = cy - 22 + 'px';
+              document.body.appendChild(lbl);
+              setTimeout(() => lbl.remove(), 900);
+              setTimeout(() => {
+                ball.remove();
+                el.remove();
+                activeMap.delete(poke.id);
+                caughtSet.add(poke.id);
+                catchCount3++;
+                document.getElementById('catch-count').textContent =
+                  catchCount3;
+                const slot = document.getElementById('slot-' + poke.id);
+                if (slot) slot.classList.add('caught');
+                if (catchCount3 >= GOAL) {
+                  gameActive3 = false;
+                  clearTimeout(spawnTimer3);
+                  if (gameLoopRaf) {
+                    cancelAnimationFrame(gameLoopRaf);
+                    gameLoopRaf = null;
+                  }
+                  setTimeout(doneGame, 700);
+                }
+              }, 820);
+            } else {
+              // BREAK FREE — ball opens, pokemon bursts out
+              bImg.src = 'recursos/pokeball-2.png';
+              ball.style.animation = 'ballBreak .55s ease-out forwards';
+              _sfxPlay('fail');
+              const lbl = document.createElement('div');
+              lbl.className = 'fled-label';
+              lbl.textContent = '! Escapou!';
+              lbl.style.left = cx - 30 + 'px';
+              lbl.style.top = cy - 24 + 'px';
+              document.body.appendChild(lbl);
+              setTimeout(() => lbl.remove(), 850);
+              setTimeout(() => {
+                ball.remove();
+                el.style.transition = '';
+                el.style.opacity = '1';
+                el.style.filter = 'brightness(3) saturate(0)';
+                setTimeout(() => {
+                  el.style.filter = '';
+                }, 250);
+                // Restart flee timer & resume physics
+                const ang = Math.random() * Math.PI * 2;
+                state.vx = Math.cos(ang) * 5;
+                state.vy = Math.sin(ang) * 5;
+                state.catching = false;
+                state.ready = true;
+                state.fleeTimer = setTimeout(() => fleePoke3(poke.id), 4500);
+              }, 560);
+            }
+            return;
+          }
+          done++;
+          // Restart shake animation (force reflow)
+          ball.style.animation = 'none';
+          void ball.offsetWidth;
+          ball.style.animation = 'ballShake .72s ease-in-out forwards';
+          setTimeout(nextShake, 780);
+        }
+
+        setTimeout(nextShake, 180); // tiny delay before first shake
+      }
+
+      function fleePoke3(id) {
+        if (!activeMap.has(id)) return;
+        const { el } = activeMap.get(id);
+        activeMap.delete(id);
+        el.style.transition = '';
+        el.style.animation = 'fleePuff .5s ease-in forwards';
+        const r = el.getBoundingClientRect();
+        const lbl = document.createElement('div');
+        lbl.className = 'fled-label';
+        lbl.textContent = '! Fugiu!';
+        _sfxPlay('fail');
+        lbl.style.left = r.left + r.width / 2 - 22 + 'px';
+        lbl.style.top = r.top - 8 + 'px';
+        document.body.appendChild(lbl);
+        setTimeout(() => lbl.remove(), 720);
+        setTimeout(() => el.remove(), 520);
+      }
+
+      function doneGame() {
+        gameActive3 = false;
+        if (gameLoopRaf) {
+          cancelAnimationFrame(gameLoopRaf);
+          gameLoopRaf = null;
+        }
+        const ov = document.getElementById('compl-overlay');
+        ov.classList.add('show');
+        launchConfetti(innerWidth / 2, innerHeight / 2, 100);
+        setTimeout(() => {
+          document.getElementById('compat-bar').style.width = '100%';
+        }, 300);
+      }
+
+      INIT[4] = function () {
+        document.getElementById('tw-choices4').classList.remove('show');
+        typewrite(
+          document.getElementById('tw-text4'),
+          [
+            'Você conseguiu!',
+            '',
+            'Todos os nove pokémons',
+            'estão de volta.',
+            '',
+            'Eu sei que fiz bagunça...',
+            '',
+            'Mas com a sua ajuda,',
+            'eu consegui consertar.',
+            '',
+            'Às vezes a gente erra.',
+            'Tá tudo bem.',
+            '',
+            'O que importa é aprender.',
+            'E consertar juntos.',
+          ],
+          42,
+          () =>
+            setTimeout(() => {
+              document.getElementById('tw-choices4').classList.add('show');
+            }, 600),
+        );
+      };
+
+      INIT[5] = function () {
+        _lovePlay();
+        const photo = document.getElementById('mystery-photo5');
+        const wrap = document.getElementById('mystery-photo-wrap');
+        const phase = document.getElementById('mystery-phase5');
+        const love = document.getElementById('reveal-love5');
+
+        photo.classList.remove('revealed');
+        wrap.classList.remove('revealed');
+        photo.src = 'fotos/noises.png';
+
+        phase.style.display = '';
+        phase.style.opacity = '1';
+        phase.style.transition = '';
+        love.style.opacity = '0';
+        love.style.pointerEvents = 'none';
+        love.style.display = 'none';
+
+        ['rline5-1', 'rline5-2', 'rline5-3', 'rline5-4', 'rline5-5'].forEach(
+          (id) => {
+            document.getElementById(id).classList.remove('show');
+          },
+        );
+        document.getElementById('final-text5').classList.remove('show');
+        const th = document.querySelector('#mystery-phase5 .tap-hint');
+        if (th) th.style.display = '';
+
+        wrap.style.cursor = 'pointer';
+        wrap.onclick = revealMystery5;
+      };
+
+      function revealMystery5() {
+        const wrap = document.getElementById('mystery-photo-wrap');
+        wrap.onclick = null;
+        wrap.style.cursor = 'default';
+        const th = document.querySelector('#mystery-phase5 .tap-hint');
+        if (th) th.style.display = 'none';
+
+        const photo = document.getElementById('mystery-photo5');
+        photo.classList.add('revealed');
+        wrap.classList.add('revealed');
+
+        const r = wrap.getBoundingClientRect();
+        launchConfetti(r.left + r.width / 2, r.top + r.height / 2, 80);
+
+        setTimeout(() => {
+          const phase = document.getElementById('mystery-phase5');
+          phase.style.transition = 'opacity .6s';
+          phase.style.opacity = '0';
+          setTimeout(() => {
+            phase.style.display = 'none';
+          }, 650);
+
+          const love = document.getElementById('reveal-love5');
+          love.style.display = '';
+          love.style.pointerEvents = 'all';
+          setTimeout(() => {
+            love.style.opacity = '1';
+          }, 400);
+          setTimeout(() => {
+            document.getElementById('rline5-1').classList.add('show');
+          }, 700);
+          setTimeout(() => {
+            document.getElementById('rline5-2').classList.add('show');
+          }, 2000);
+          setTimeout(() => {
+            document.getElementById('rline5-3').classList.add('show');
+          }, 3300);
+          setTimeout(() => {
+            document.getElementById('rline5-4').classList.add('show');
+          }, 4600);
+          setTimeout(() => {
+            document.getElementById('rline5-5').classList.add('show');
+          }, 6200);
+          setTimeout(() => {
+            document.getElementById('final-text5').classList.add('show');
+            launchImageHearts(25);
+            const iv = setInterval(() => launchImageHearts(12), 3200);
+            setTimeout(() => clearInterval(iv), 22000);
+          }, 7800);
+        }, 2600);
+      }
+
+      function renderCaughtPokemon() {
+        const grid = document.getElementById('caught-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        const R = ['I', 'II', 'III'];
+        POKE_POOL.forEach((p, i) => {
+          const cell = document.createElement('div');
+          cell.className = 'caught-cell';
+          cell.style.animationDelay = i * 0.09 + 's';
+          const img = document.createElement('img');
+          img.className = 'caught-poke-img';
+          img.src = p.src;
+          img.alt = p.label;
+          img.style.animationDelay = i * 0.28 + 's';
+          cell.appendChild(img);
+          grid.appendChild(cell);
+        });
+      }
+
+      INIT[6] = function () {
+        markJourneyComplete();
+        renderCaughtPokemon();
+        renderCards();
+        initCards();
+        setTimeout(()=>{ const g=document.getElementById('garoto-corner'); if(g) g.classList.add('show'); }, 900);
+      };
+
+      function renderCards() {
+        const grid = document.getElementById('cards-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        CONFIG.cards.forEach((cfg, i) => {
+          const slot = document.createElement('div');
+          slot.className = 'card-slot';
+          slot.style.animationDelay = i * 0.12 + 's';
+          const body = document.createElement('div');
+          body.className = 'card-body';
+          const flip = document.createElement('div');
+          flip.className = 'card-flip';
+          const back = document.createElement('div');
+          back.className = 'card-back';
+          const bImg = document.createElement('img');
+          bImg.src = CONFIG.card_back;
+          bImg.alt = 'verso';
+          back.appendChild(bImg);
+          const front = document.createElement('div');
+          front.className = 'card-front';
+          front.style.setProperty('--seedx', Math.random().toFixed(4));
+          front.style.setProperty('--seedy', Math.random().toFixed(4));
+          const hasOverlay = !!cfg.foil;
+          if (hasOverlay) {
+            front.style.setProperty('--card-foil', `url('${cfg.foil}')`);
+            front.style.setProperty('--card-mask', `url('${cfg.mask}')`);
+          }
+          const fImg = document.createElement('img');
+          fImg.src = cfg.src;
+          fImg.alt = cfg.name;
+          fImg.className = 'card-img';
+          front.appendChild(fImg);
+          const hl = document.createElement('div');
+          hl.className = 'holo-layers';
+          hl.innerHTML = `<div class="holo-layer holo-foil"></div><div class="holo-layer holo-foil-mask"></div><div class="holo-layer holo-sparkle"></div><div class="holo-layer holo-glare"></div>`;
+          if (hasOverlay) {
+            const maskEl = hl.querySelector('.holo-foil-mask');
+            if (maskEl) {
+              maskEl.style.backgroundImage = `url('${cfg.foil}')`;
+              maskEl.style.backgroundSize = 'cover';
+              maskEl.style.backgroundPosition = 'center';
+              maskEl.style.webkitMaskImage = `url('${cfg.mask}')`;
+              maskEl.style.maskImage = `url('${cfg.mask}')`;
+              maskEl.style.webkitMaskSize = 'cover';
+              maskEl.style.maskSize = 'cover';
+              maskEl.style.maskPosition = 'center';
+              maskEl.style.mixBlendMode = 'screen';
+              maskEl.style.opacity = '0.18';
+              maskEl.style.filter = 'brightness(0.7)';
+            }
+          }
+          front.appendChild(hl);
+          flip.appendChild(back);
+          flip.appendChild(front);
+          body.appendChild(flip);
+          slot.appendChild(body);
+          const lbl = document.createElement('div');
+          lbl.className = 'card-label';
+          lbl.textContent = '[ TOQUE PARA REVELAR ]';
+          slot.appendChild(lbl);
+          grid.appendChild(slot);
+        });
+      }
+
+      /* ── IDLE SHIMMER LOOP (shared across all flipped cards) ── */
+      const _idleCards = new Map();
+      let _idleRaf = null;
+      function _idleTick(ts) {
+        const t = ts * 0.001;
+        _idleCards.forEach((c) => {
+          const s = c.seed * Math.PI * 2;
+          const px = 50 + Math.sin(t * 0.4 + s) * 22;
+          const py = 50 + Math.cos(t * 0.31 + s) * 19;
+          const rx = Math.cos(t * 0.22 + s) * 3;
+          const ry = Math.sin(t * 0.28 + s) * 4;
+          const pfc = Math.abs(Math.sin(t * 0.18 + s * 0.5)) * 0.5;
+          const bx = 37 + (px - 50) * 0.26;
+          const by = 33 + (py - 50) * 0.34;
+          c.body.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+          c.front.style.setProperty('--pointer-x', px.toFixed(1) + '%');
+          c.front.style.setProperty('--pointer-y', py.toFixed(1) + '%');
+          c.front.style.setProperty('--background-x', bx.toFixed(1) + '%');
+          c.front.style.setProperty('--background-y', by.toFixed(1) + '%');
+          c.front.style.setProperty('--pointer-from-center', pfc.toFixed(3));
+          c.front.style.setProperty(
+            '--card-opacity',
+            (0.18 + pfc * 0.12).toFixed(3),
+          );
+        });
+        _idleRaf =
+          _idleCards.size > 0 ? requestAnimationFrame(_idleTick) : null;
+      }
+      function _startIdle(key, data) {
+        _idleCards.set(key, data);
+        if (!_idleRaf) _idleRaf = requestAnimationFrame(_idleTick);
+      }
+      function _stopIdle(key) {
+        _idleCards.delete(key);
+      }
+
+      function initCards() {
+        const cl = (v, a = 0, b = 100) => Math.min(Math.max(v, a), b);
+        const adj = (v, fA, fB, tA, tB) =>
+          tA + ((v - fA) / (fB - fA)) * (tB - tA);
+        const L = (a, b, t) => a + (b - a) * t;
+        document.querySelectorAll('.card-slot').forEach((slot) => {
+          if (slot.dataset.ci) return;
+          slot.dataset.ci = '1';
+          const body = slot.querySelector('.card-body');
+          const flip = slot.querySelector('.card-flip');
+          const front = slot.querySelector('.card-front');
+          const fImg = front.querySelector('.card-img');
+          const seed = parseFloat(
+            front.style.getPropertyValue('--seedx') || Math.random(),
+          );
+          let flipped = false,
+            hovering = false;
+          let rX = 0,
+            rY = 0,
+            tRX = 0,
+            tRY = 0,
+            px = 50,
+            py = 50,
+            bx = 50,
+            by = 50,
+            pfc = 0,
+            op = 0;
+          let tPx = 50,
+            tPy = 50,
+            tBx = 50,
+            tBy = 50,
+            tPfc = 0,
+            tOp = 0,
+            raf = null,
+            idleTimeout = null;
+          function frame() {
+            const t = 0.085;
+            rX = L(rX, tRX, t);
+            rY = L(rY, tRY, t);
+            px = L(px, tPx, t);
+            py = L(py, tPy, t);
+            bx = L(bx, tBx, t);
+            by = L(by, tBy, t);
+            pfc = L(pfc, tPfc, t);
+            op = L(op, tOp, t);
+            body.style.transform = `perspective(900px) rotateX(${rX.toFixed(2)}deg) rotateY(${rY.toFixed(2)}deg)`;
+            front.style.setProperty('--pointer-x', px.toFixed(2) + '%');
+            front.style.setProperty('--pointer-y', py.toFixed(2) + '%');
+            front.style.setProperty('--background-x', bx.toFixed(2) + '%');
+            front.style.setProperty('--background-y', by.toFixed(2) + '%');
+            front.style.setProperty('--pointer-from-center', pfc.toFixed(4));
+            front.style.setProperty('--card-opacity', op.toFixed(4));
+            const mv =
+              Math.abs(rX - tRX) > 0.01 ||
+              Math.abs(rY - tRY) > 0.01 ||
+              Math.abs(op - tOp) > 0.004;
+            raf = mv ? requestAnimationFrame(frame) : null;
+          }
+          function goIdle() {
+            if (!flipped) return;
+            _startIdle(slot, { front, body, seed });
+          }
+          slot.addEventListener('click', () => {
+            if (!flipped) {
+              flipped = true;
+              _sfxPlay('cardflip');
+              flip.classList.add('flipped');
+              slot.classList.add('flipped');
+              const r = slot.getBoundingClientRect();
+              launchConfetti(r.left + r.width / 2, r.top + r.height / 2, 22);
+              idleTimeout = setTimeout(goIdle, 600);
+            } else {
+              openZoom(fImg ? fImg.src : '');
+            }
+            if (!raf) raf = requestAnimationFrame(frame);
+          });
+          function onMove(e) {
+            hovering = true;
+            clearTimeout(idleTimeout);
+            _stopIdle(slot);
+            const r = slot.getBoundingClientRect();
+            const ex = e.touches ? e.touches[0].clientX : e.clientX;
+            const ey = e.touches ? e.touches[0].clientY : e.clientY;
+            const pX = cl(Math.round((100 / r.width) * (ex - r.left)));
+            const pY = cl(Math.round((100 / r.height) * (ey - r.top)));
+            const dX = pX - 50,
+              dY = pY - 50;
+            tRX = -(dY / 3.5);
+            tRY = dX / 3.5;
+            tPx = pX;
+            tPy = pY;
+            tBx = adj(pX, 0, 100, 37, 63);
+            tBy = adj(pY, 0, 100, 33, 67);
+            tPfc = cl(Math.sqrt(dX * dX + dY * dY) / 50, 0, 1);
+            tOp = flipped ? 0.38 : 0;
+            if (!raf) raf = requestAnimationFrame(frame);
+          }
+          function onLeave() {
+            hovering = false;
+            tRX = 0;
+            tRY = 0;
+            tPx = 50;
+            tPy = 50;
+            tBx = 50;
+            tBy = 50;
+            tPfc = 0;
+            tOp = 0;
+            if (!raf) raf = requestAnimationFrame(frame);
+            idleTimeout = setTimeout(goIdle, 400);
+          }
+          slot.addEventListener('mousemove', onMove);
+          slot.addEventListener('mouseleave', onLeave);
+          slot.addEventListener('touchstart', onMove, { passive: true });
+          slot.addEventListener('touchmove', onMove, { passive: true });
+          slot.addEventListener('touchend', onLeave);
+        });
+      }
+
+      /* ── SPARKLE TEXTURE ── */
+      const SPARKLE_URL = (() => {
+        const sz = 200,
+          c = document.createElement('canvas');
+        c.width = sz;
+        c.height = sz;
+        const cx = c.getContext('2d');
+        cx.clearRect(0, 0, sz, sz);
+        for (let i = 0; i < 90; i++) {
+          const x = Math.random() * sz,
+            y = Math.random() * sz,
+            r = 0.4 + Math.random() * 2.2,
+            h = Math.random() * 360;
+          const g = cx.createRadialGradient(x, y, 0, x, y, r * 5);
+          g.addColorStop(0, `hsla(${h},100%,98%,1)`);
+          g.addColorStop(0.15, `hsla(${h},80%,75%,.8)`);
+          g.addColorStop(1, 'transparent');
+          cx.beginPath();
+          cx.fillStyle = g;
+          cx.arc(x, y, r * 5, 0, Math.PI * 2);
+          cx.fill();
+        }
+        cx.strokeStyle = 'rgba(255,255,255,.7)';
+        cx.lineWidth = 0.8;
+        for (let i = 0; i < 22; i++) {
+          const x = Math.random() * sz,
+            y = Math.random() * sz,
+            l = 1.5 + Math.random() * 5;
+          cx.beginPath();
+          cx.moveTo(x - l, y);
+          cx.lineTo(x + l, y);
+          cx.moveTo(x, y - l);
+          cx.lineTo(x, y + l);
+          cx.stroke();
+        }
+        return c.toDataURL();
+      })();
+      document.documentElement.style.setProperty(
+        '--sparkle-url',
+        `url('${SPARKLE_URL}')`,
+      );
+
+      /* ── HOLO (POKÉDEX CARD) ── */
+      function initHoloCard() {
+        const cl = (v, a = 0, b = 100) => Math.min(Math.max(v, a), b);
+        const adj = (v, fA, fB, tA, tB) =>
+          tA + ((v - fA) / (fB - fA)) * (tB - tA);
+        const L = (a, b, t) => a + (b - a) * t;
+        document.querySelectorAll('.holo-card').forEach((card) => {
+          if (card.dataset.hi) return;
+          card.dataset.hi = '1';
+          let rX = 0,
+            rY = 0,
+            tRX = 0,
+            tRY = 0,
+            px = 50,
+            py = 50,
+            bx = 50,
+            by = 50,
+            pfc = 0,
+            op = 0;
+          let tPx = 50,
+            tPy = 50,
+            tBx = 50,
+            tBy = 50,
+            tPfc = 0,
+            tOp = 0,
+            raf = null;
+          function frame() {
+            const t = 0.066;
+            rX = L(rX, tRX, t);
+            rY = L(rY, tRY, t);
+            px = L(px, tPx, t);
+            py = L(py, tPy, t);
+            bx = L(bx, tBx, t);
+            by = L(by, tBy, t);
+            pfc = L(pfc, tPfc, t);
+            op = L(op, tOp, t);
+            card.style.setProperty('--rotate-x', rX.toFixed(2) + 'deg');
+            card.style.setProperty('--rotate-y', rY.toFixed(2) + 'deg');
+            card.style.setProperty('--pointer-x', px.toFixed(2) + '%');
+            card.style.setProperty('--pointer-y', py.toFixed(2) + '%');
+            card.style.setProperty('--background-x', bx.toFixed(2) + '%');
+            card.style.setProperty('--background-y', by.toFixed(2) + '%');
+            card.style.setProperty('--pointer-from-center', pfc.toFixed(4));
+            card.style.setProperty('--card-opacity', op.toFixed(4));
+            const mv =
+              Math.abs(rX - tRX) > 0.01 ||
+              Math.abs(rY - tRY) > 0.01 ||
+              Math.abs(op - tOp) > 0.004;
+            raf = mv ? requestAnimationFrame(frame) : null;
+          }
+          function onMove(e) {
+            const r = card.getBoundingClientRect();
+            const ex = e.touches ? e.touches[0].clientX : e.clientX;
+            const ey = e.touches ? e.touches[0].clientY : e.clientY;
+            const pX = cl(Math.round((100 / r.width) * (ex - r.left)));
+            const pY = cl(Math.round((100 / r.height) * (ey - r.top)));
+            const dX = pX - 50,
+              dY = pY - 50;
+            tRX = -(dX / 3.5);
+            tRY = dY / 3.5;
+            tPx = pX;
+            tPy = pY;
+            tBx = adj(pX, 0, 100, 37, 63);
+            tBy = adj(pY, 0, 100, 33, 67);
+            tPfc = cl(Math.sqrt(dX * dX + dY * dY) / 50, 0, 1);
+            tOp = 0.42;
+            if (!raf) raf = requestAnimationFrame(frame);
+          }
+          function onLeave() {
+            tRX = 0;
+            tRY = 0;
+            tPx = 50;
+            tPy = 50;
+            tBx = 50;
+            tBy = 50;
+            tPfc = 0;
+            tOp = 0;
+            if (!raf) raf = requestAnimationFrame(frame);
+          }
+          card.addEventListener('mousemove', onMove);
+          card.addEventListener('mouseleave', onLeave);
+          card.addEventListener('touchstart', onMove, { passive: true });
+          card.addEventListener('touchmove', onMove, { passive: true });
+          card.addEventListener('touchend', onLeave);
+        });
+      }
+
+      /* ── ZOOM MODAL ── */
+      let zRaf = null;
+      function openZoom(src) {
+        const modal = document.getElementById('card-zoom-modal');
+        const img = document.getElementById('zoom-card-img');
+        const body = document.getElementById('zoom-card-body');
+        img.src = src;
+        modal.style.display = 'flex';
+        document.addEventListener('keydown', zKey);
+        if (zRaf) {
+          cancelAnimationFrame(zRaf);
+          zRaf = null;
+        }
+        initZoomHolo(body);
+      }
+      function closeZoom() {
+        document.getElementById('card-zoom-modal').style.display = 'none';
+        document.removeEventListener('keydown', zKey);
+        if (zRaf) {
+          cancelAnimationFrame(zRaf);
+          zRaf = null;
+        }
+      }
+      function zKey(e) {
+        if (e.key === 'Escape') closeZoom();
+      }
+      function initZoomHolo(body) {
+        const cl = (v, a = 0, b = 100) => Math.min(Math.max(v, a), b);
+        const adj = (v, fA, fB, tA, tB) =>
+          tA + ((v - fA) / (fB - fA)) * (tB - tA);
+        const L = (a, b, t) => a + (b - a) * t;
+        let rX = 0,
+          rY = 0,
+          tRX = 0,
+          tRY = 0,
+          px = 50,
+          py = 50,
+          bx = 50,
+          by = 50,
+          pfc = 0,
+          op = 0;
+        let tPx = 50,
+          tPy = 50,
+          tBx = 50,
+          tBy = 50,
+          tPfc = 0,
+          tOp = 0.15;
+        function frame() {
+          const t = 0.066;
+          rX = L(rX, tRX, t);
+          rY = L(rY, tRY, t);
+          px = L(px, tPx, t);
+          py = L(py, tPy, t);
+          bx = L(bx, tBx, t);
+          by = L(by, tBy, t);
+          pfc = L(pfc, tPfc, t);
+          op = L(op, tOp, t);
+          body.style.transform = `perspective(1200px) rotateX(${rX.toFixed(2)}deg) rotateY(${rY.toFixed(2)}deg)`;
+          body.style.setProperty('--pointer-x', px.toFixed(2) + '%');
+          body.style.setProperty('--pointer-y', py.toFixed(2) + '%');
+          body.style.setProperty('--background-x', bx.toFixed(2) + '%');
+          body.style.setProperty('--background-y', by.toFixed(2) + '%');
+          body.style.setProperty('--pointer-from-center', pfc.toFixed(4));
+          body.style.setProperty('--card-opacity', op.toFixed(4));
+          const mv =
+            Math.abs(rX - tRX) > 0.01 ||
+            Math.abs(rY - tRY) > 0.01 ||
+            Math.abs(op - tOp) > 0.004;
+          zRaf = mv ? requestAnimationFrame(frame) : null;
+        }
+        function onMove(e) {
+          const r = body.getBoundingClientRect();
+          const ex = e.touches ? e.touches[0].clientX : e.clientX;
+          const ey = e.touches ? e.touches[0].clientY : e.clientY;
+          const pX = cl(Math.round((100 / r.width) * (ex - r.left)));
+          const pY = cl(Math.round((100 / r.height) * (ey - r.top)));
+          const dX = pX - 50,
+            dY = pY - 50;
+          tRX = -(dX / 3.5);
+          tRY = dY / 3.5;
+          tPx = pX;
+          tPy = pY;
+          tBx = adj(pX, 0, 100, 37, 63);
+          tBy = adj(pY, 0, 100, 33, 67);
+          tPfc = cl(Math.sqrt(dX * dX + dY * dY) / 50, 0, 1);
+          tOp = 0.48;
+          if (!zRaf) zRaf = requestAnimationFrame(frame);
+        }
+        function onLeave() {
+          tRX = 0;
+          tRY = 0;
+          tPx = 50;
+          tPy = 50;
+          tBx = 50;
+          tBy = 50;
+          tPfc = 0;
+          tOp = 0.15;
+          if (!zRaf) zRaf = requestAnimationFrame(frame);
+        }
+        body.addEventListener('mousemove', onMove);
+        body.addEventListener('mouseleave', onLeave);
+        body.addEventListener('touchmove', onMove, { passive: true });
+        body.addEventListener('touchend', onLeave);
+        zRaf = requestAnimationFrame(frame);
+      }
+
+      /* ── BOOT ── */
+      INIT[1]();
+      initHoloCard();
+    </script>
+  </body>
+</html>
