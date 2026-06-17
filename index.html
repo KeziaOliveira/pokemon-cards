@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
-    <title>Eu escolho você</title>
+    <title>The journey</title>
     <link rel="icon" type="image/png" href="recursos/pokeballzinha.png" />
     <link
       href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
@@ -1436,6 +1436,8 @@
         gap: clamp(14px, 3.5vw, 24px);
         width: 100%;
         text-align: center;
+        will-change: opacity, transform;
+        transform: translateZ(0);
       }
       .noisy-photo-wrap {
         width: clamp(200px, 54vw, 280px);
@@ -1501,10 +1503,12 @@
         object-fit: cover;
         display: block;
         filter: blur(14px) brightness(0.18) saturate(0) contrast(1.4);
-        transition: filter 2.5s ease;
+        transition: filter 3.2s cubic-bezier(0.4, 0, 0.2, 1);
+        will-change: filter;
+        transform: translateZ(0);
       }
       .noisy-photo.revealed {
-        filter: none;
+        filter: blur(0px) brightness(1) saturate(1) contrast(1);
       }
       .reveal-love {
         text-align: center;
@@ -1522,6 +1526,7 @@
           transform 0.8s;
         line-height: 2.1;
         text-align: center;
+        pointer-events: none;
       }
       .reveal-line5.show {
         opacity: 1;
@@ -1637,9 +1642,11 @@
         animation: hbeat 1.2s ease-in-out infinite;
         opacity: 0;
         transition: opacity 1.2s;
+        pointer-events: none;
       }
       .final-text.show {
         opacity: 1;
+        pointer-events: auto;
       }
       @keyframes hbeat {
         0%,
@@ -2083,15 +2090,6 @@
         </div>
       </div>
 
-      <div style="margin-top: 18px">
-        <div
-          class="tw-choice"
-          style="opacity: 0.45; font-size: 8px; letter-spacing: 0.08em"
-          onclick="goTo(6)"
-        >
-          ↷ ir direto pra coleção
-        </div>
-      </div>
     </section>
 
     <!-- ══════════════════════════════════════════════
@@ -2410,8 +2408,17 @@
       function goTo(n) {
         const gc=document.getElementById('garoto-corner');
         if(gc) gc.classList.remove('show');
-        if(cur === 3) _bgmStop();
-        if(cur === 5) _loveStop();
+        if(cur === 3){ _bgmStop(); document.getElementById('compl-overlay').classList.remove('show'); }
+        if(cur === 5){
+          _loveStop();
+          const _love=document.getElementById('reveal-love5');
+          if(_love){ _love.style.display='none'; _love.style.pointerEvents='none'; }
+          ['rline5-1','rline5-2','rline5-3','rline5-4','rline5-5'].forEach(id=>{
+            const el=document.getElementById(id); if(el) el.classList.remove('show');
+          });
+          const _ft=document.getElementById('final-text5');
+          if(_ft) _ft.classList.remove('show');
+        }
         document.getElementById(`screen${cur}`).classList.remove('active');
         setTimeout(() => {
           document.getElementById(`screen${n}`).classList.add('active');
@@ -2515,6 +2522,8 @@
       const INIT = {};
 
       INIT[1] = function () {
+        document.getElementById('tw-choices1').classList.remove('show');
+        document.getElementById('tw-text1').innerHTML = '';
         const sc = document.getElementById('stars-container');
         sc.innerHTML = '';
         for (let i = 0; i < 70; i++) {
@@ -2708,11 +2717,11 @@
           gameLoopRaf = null;
           return;
         }
-        const FLEE_R = 140,
-          FLEE_F = 7,
-          WANDER = 0.16,
-          DAMP = 0.87,
-          MAX_V = 4.5,
+        const FLEE_R = 165,
+          FLEE_F = 10,
+          WANDER = 0.24,
+          DAMP = 0.88,
+          MAX_V = 6,
           HUD_H = 100;
 
         activeMap.forEach((s, id) => {
@@ -2861,7 +2870,7 @@
           return c;
         };
         const arc = mkC('#FFD700', 3, true);
-        arc.style.transition = 'stroke-dashoffset 4.5s linear,stroke 1.5s ease';
+        arc.style.transition = 'stroke-dashoffset 3s linear,stroke 1s ease';
         svg.appendChild(mkC('rgba(255,255,255,.1)', 3, false));
         svg.appendChild(arc);
         el.appendChild(svg);
@@ -2887,7 +2896,7 @@
 
         area.appendChild(el);
         const stateObj = {
-          el,
+          el, arc, circ,
           fleeTimer: null,
           ready: false,
           x: startX,
@@ -2917,7 +2926,7 @@
           }),
         );
 
-        const ft = setTimeout(() => fleePoke3(poke.id), 4650);
+        const ft = setTimeout(() => fleePoke3(poke.id), 3100);
         stateObj.fleeTimer = ft;
       }
 
@@ -2945,7 +2954,7 @@
         ball.appendChild(bImg);
         document.body.appendChild(ball);
 
-        const caught = Math.random() < 0.65;
+        const caught = Math.random() < 0.48;
         const shakes = caught ? 3 : 1 + Math.floor(Math.random() * 2); // 3 = caught, 1-2 = break free
         let done = 0;
 
@@ -3009,7 +3018,21 @@
                 state.vy = Math.sin(ang) * 5;
                 state.catching = false;
                 state.ready = true;
-                state.fleeTimer = setTimeout(() => fleePoke3(poke.id), 4500);
+                state.fleeTimer = setTimeout(() => fleePoke3(poke.id), 3100);
+                // Reset arc timer ring
+                const a = state.arc, cc = state.circ;
+                if(a){
+                  a.style.transition = 'none';
+                  a.style.strokeDashoffset = '0';
+                  a.style.stroke = '#FFD700';
+                  requestAnimationFrame(() => requestAnimationFrame(() => {
+                    a.style.transition = 'stroke-dashoffset 3s linear,stroke 1s ease';
+                    setTimeout(() => {
+                      a.style.strokeDashoffset = cc;
+                      setTimeout(() => { a.style.stroke = '#FF4444'; }, 1600);
+                    }, 80);
+                  }));
+                }
               }, 560);
             }
             return;
@@ -3133,11 +3156,18 @@
 
         setTimeout(() => {
           const phase = document.getElementById('mystery-phase5');
-          phase.style.transition = 'opacity .6s';
+          // Freeze photo filter instantly so it doesn't conflict with the parent fade
+          const photoEl = document.getElementById('mystery-photo5');
+          photoEl.style.transition = 'none';
+          photoEl.style.filter = 'blur(0px) brightness(1) saturate(1) contrast(1)';
+          // Smooth GPU fade-out: opacity + subtle lift
+          phase.style.transition = 'opacity .9s cubic-bezier(0.4,0,0.2,1), transform .9s cubic-bezier(0.4,0,0.2,1)';
           phase.style.opacity = '0';
+          phase.style.transform = 'translateY(-18px) scale(0.97)';
           setTimeout(() => {
             phase.style.display = 'none';
-          }, 650);
+            phase.style.transform = '';
+          }, 950);
 
           const love = document.getElementById('reveal-love5');
           love.style.display = '';
